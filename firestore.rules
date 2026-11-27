@@ -4,7 +4,8 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     // Put the owner's / admins' login emails here. Only they can delete records.
     function isAdmin() { return signedIn() && request.auth.token.email in [
-      'alexanderemeks@gmail.com'
+      'alexanderemeks@gmail.com',
+      'blueemberfarms@gmail.com'
     ]; }
 
     // Farm records: everyone signed in can read, add and edit; only admins can delete.
