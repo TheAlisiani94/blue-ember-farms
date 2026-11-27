@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blue Ember Farms</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a modern farm dashboard — calm, quick to read on a phone, numbers first.
+   IDEA: Blue Ember's own rooster and wordmark over a live daily tally the owner can turn and compare.
+   PICTURE: the main chart, large, in a white card, with its own filters on top.
+   COLOUR and TYPE: ember blue #00AEEF leads, ink #231F20, ember orange #F26B21 second series, soft grey app ground; Montserrat (logo) + Inter.
+   LAYOUT: one top bar with logo and tabs, then cards on a grey ground; KPIs in a row, chart, then detail. */
+:root{color-scheme:light dark;--app:light-dark(#f3f6f9,#0b1116);--card:light-dark(#ffffff,#131b22);--ink:light-dark(#1b1f23,#eef2f5);--mute:light-dark(#66707a,#93a0ac);
+--line:light-dark(#e6ebf0,#24303b);--soft:light-dark(#eef6fb,#16222c);--blue:#00aeef;--blueD:light-dark(#0088c2,#46c7f5);--ember:#f26b21;--red:light-dark(#c0392b,#ff8a80);--grn:light-dark(#15803d,#6fd39a);
+--sh:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.06);--r:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--app);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--blueD)}
+h1,h2,h3{font-family:Montserrat,Inter,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(24px,3.4vw,34px);font-weight:800}h2{font-size:clamp(22px,3vw,28px);font-weight:800}h3{font-size:16px;font-weight:700}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:10px max(3vw,12px);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{flex:none;display:flex;align-items:center;border-radius:10px;padding:2px 6px}
+.logo img{height:58px;width:auto;display:block}.logo .ic{display:none}
+:root[data-theme=dark] .logo{background:#fff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{background:#fff}}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}nav::-webkit-scrollbar{display:none}
+nav a{flex:none;padding:9px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+nav a:hover{background:var(--soft);color:var(--ink)}nav a.on{background:var(--blue);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:22px max(3vw,12px) 60px}
+section[data-v]{display:none}section.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){section.on{animation:none}}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.head p{margin:4px 0 0;color:var(--mute)}
+.period{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.period select{font-weight:600}.period input{min-height:36px;padding:5px 8px;font-size:14px;width:auto}#ovCustom{display:inline-flex;gap:6px;align-items:center;color:var(--mute)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:16px;border:1px solid var(--line)}
+.card .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.note{color:var(--mute);font-size:13px;margin:3px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.kpi .l{font-size:13px;color:var(--mute);font-weight:500}
+.kpi .v{font:800 clamp(22px,2.4vw,28px)/1.15 Montserrat,sans-serif;overflow-wrap:anywhere}
+.kpi .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.kpi svg{width:90px;height:30px;flex:none}
+.chg{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.chg.up{background:color-mix(in srgb,var(--grn) 14%,transparent);color:var(--grn)}.chg.dn{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}.chg.nt{background:var(--soft);color:var(--mute)}
+.seg{display:inline-flex;gap:2px;background:var(--soft);border-radius:10px;padding:3px;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.seg button{flex:none}
+.seg button{border:0;background:none;color:var(--mute);border-radius:8px;padding:7px 12px;font:600 13px Inter,sans-serif;min-height:36px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px Inter,sans-serif;min-height:34px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.chip.on{border-color:var(--ink)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.ctl>div>b{display:block;font-size:12px;color:var(--mute);margin-bottom:6px;font-weight:600;text-transform:none}
+form{display:flex;flex-direction:column;gap:18px}form.cf{gap:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px 16px;align-items:start}.fg .full{grid-column:1/-1}
+
+legend{font:700 15px Montserrat,Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:12px}
+label small.h{display:block;color:var(--mute);font-weight:400;font-size:12px;min-height:0}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--ink)}
+label small{color:var(--mute);font-weight:400}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px;max-width:900px}
+.tiles button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;color:var(--ink);box-shadow:var(--sh);font:inherit;min-height:44px}
+.tiles svg{width:22px;height:22px;stroke:var(--blueD);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;background:var(--soft);border-radius:10px;padding:7px;box-sizing:content-box;margin-bottom:6px}
+.tiles b{font-size:15px}.tiles small{color:var(--mute);font-size:12px}
+.tiles button.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--card))}.tiles button.on svg{background:var(--blue);stroke:#fff}
+#recCard{max-width:900px;padding:20px 22px 22px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
+.fld .hint{font-weight:400;opacity:.85}
+.lb{font-size:12px;font-weight:600;color:var(--mute)}
+.num{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;min-height:42px}
+.num:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+.num input{flex:1;min-width:0;border:0;min-height:40px;font-size:16px;font-weight:600;color:var(--ink);background:none;padding:6px 10px;-moz-appearance:textfield;outline:none!important;width:100%}
+.num input::-webkit-inner-spin-button,.num input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.num i{flex:none;font-style:normal;color:var(--mute);font-size:12px;font-weight:500;padding:0 10px 0 0;white-space:nowrap}
+.num i.pre{padding:0 0 0 10px}.num i.pre+input{padding-left:4px}
+.fld>input{min-height:42px;padding:8px 10px;border-radius:10px;font-size:16px;color:var(--ink);font-weight:500}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{position:relative}.pill input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.pill span{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;min-height:34px}
+.pill input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill input:focus-visible+span{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 35%,transparent)}
+.fg.flat{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px 12px;padding-bottom:16px}.fg.flat .w2{grid-column:span 2}
+@media(max-width:600px){.fg.flat{grid-template-columns:1fr 1fr;gap:10px}.fg.flat .w2{grid-column:1/-1}}
+.grp{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px 16px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.grp:first-child{border-top:0;padding-top:0}
+.grp>h4{margin:0;padding-top:4px;font:700 14px Montserrat,Inter,sans-serif;color:var(--ink)}
+.grp .fg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px}
+@media(max-width:600px){.grp{grid-template-columns:1fr;gap:8px}.grp .fg{grid-template-columns:1fr 1fr}}
+.datebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.datebar input{width:auto;flex:1;min-width:140px;max-width:200px;min-height:36px;padding:5px 10px;font-size:15px}
+.pillb{padding:6px 12px;font-size:13px!important;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;min-height:36px}.pillb.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+details.more{border-top:1px solid var(--line);padding-top:14px}
+details.more summary{cursor:pointer;font-weight:700;color:var(--blueD);list-style:none;display:flex;gap:8px;align-items:baseline;min-height:36px;flex-wrap:wrap}
+details.more summary::-webkit-details-marker{display:none}details.more summary::before{content:'+';display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft)}details.more[open] summary::before{content:'−'}
+details.more summary small{color:var(--mute);font-weight:400}
+details.more>div{display:flex;flex-direction:column;gap:18px;margin-top:14px}
+.rf{display:flex;flex-direction:column;gap:14px}
+.fdate{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fdate input{width:auto;min-height:36px;padding:5px 10px;font-size:15px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;align-items:start}
+.fgrp{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+.fgrp>h4{margin:0;padding:14px 16px 6px;font:700 14px Montserrat,Inter,sans-serif;color:var(--blueD)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:4px 16px;border-top:1px solid var(--line);cursor:text;transition:background .15s}
+.rows>.row:first-child{border-top:0}
+label.row{flex-direction:row;font-size:inherit;font-weight:inherit}label.row.col{flex-direction:column}
+.row:focus-within{background:var(--soft)}
+.rl{font-size:15px;font-weight:500;color:var(--ink);flex:1 1 auto;line-height:1.3}
+.rl .hint{display:block;font-size:12px;color:var(--mute);font-weight:400;margin-top:1px}.rl .hint:empty{display:none}
+.rv{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 1 50%;min-width:120px}
+.rv input{border:0;background:none;text-align:right;font:600 17px Inter,sans-serif;color:var(--ink);padding:8px 0;min-height:44px;width:100%;outline:none!important;-moz-appearance:textfield;border-radius:0}
+.rv input::-webkit-inner-spin-button,.rv input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.rv input::placeholder{color:var(--mute);opacity:.55;font-weight:400}
+.rv input[type=text],.rv input[type=tel]{font-weight:500;font-size:16px}
+.rv i{font-style:normal;color:var(--mute);font-size:13px;flex:none;width:44px}.rv i.pre{width:auto;font-size:16px;font-weight:600}.rv i.pre+input{field-sizing:content;width:auto;min-width:3ch;flex:0 1 auto}
+.row.col{flex-direction:column;align-items:stretch;gap:8px;padding:12px 16px;cursor:default}
+.row.col>input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:var(--card);color:var(--ink);min-height:44px}
+#feedCountForm .fgrp{box-shadow:none}#feedCountForm .fgrid{grid-template-columns:1fr}
+#recCard{background:none;border:0;box-shadow:none;padding:0;max-width:1000px}
+.savebar{position:sticky;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.14);padding:12px 12px 12px 18px;border-radius:16px;z-index:2}
+.sum{font-size:14px;color:var(--mute)}.sum b{color:var(--ink);font-size:16px}
+@media(max-width:820px){.tiles small{display:none}}@media(max-width:720px){.tiles{display:flex;overflow-x:auto;gap:8px;scrollbar-width:none}.tiles button{flex:none;flex-direction:row;align-items:center;gap:8px;padding:8px 12px 8px 8px;border-radius:999px;box-shadow:none}.tiles svg{margin:0;padding:5px;width:18px;height:18px}.tiles b{font-size:14px;white-space:nowrap}#recCard{padding:16px}.savebar .btn{flex:1}}
+.dl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0}.dl2 div{background:var(--soft);border-radius:10px;padding:10px 12px}.dl2 dt{font-size:12px;color:var(--mute)}.dl2 dd{margin:2px 0 0;font-weight:700;font-variant-numeric:tabular-nums}
+.mini{margin-top:14px}.mini h4{margin:0 0 6px;font:700 13px Inter,sans-serif;color:var(--blueD)}
+input,select{font:16px Inter,sans-serif;padding:9px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+select.sm{min-height:36px;padding:6px 10px;font-size:14px;width:auto}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:1px}
+.wide{grid-column:1/-1}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:11px 20px;font:700 15px Inter,sans-serif;min-height:44px;cursor:pointer}
+.btn.sec{background:var(--soft);color:var(--ink)}.btn.del{background:none;color:var(--red);border:1px solid var(--line)}
+.msg{font-size:14px;min-height:20px;margin-top:8px}
+.fig{position:relative;height:clamp(260px,42vw,400px)}.fig.sm{height:280px}
+.fig canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;background:var(--card);position:sticky;top:0}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--soft)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.up{color:var(--grn)}.dn{color:var(--red)}
+.bar{height:6px;background:var(--line);border-radius:4px;margin-top:5px}.bar i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.tag.k{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blueD)}.tag.s{background:color-mix(in srgb,var(--ember) 18%,transparent);color:var(--ember)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}.grid2>.card{margin:0}
+.scroll{overflow-x:auto}
+.banner{background:color-mix(in srgb,var(--ember) 10%,var(--card));border:1px solid color-mix(in srgb,var(--ember) 30%,transparent);padding:10px 14px;border-radius:12px;margin-bottom:14px;font-size:14px}
+.rowbtn{background:none;border:0;color:var(--blueD);font:600 13px Inter,sans-serif;cursor:pointer;padding:6px 8px;border-radius:8px;min-height:36px}.rowbtn:hover{background:var(--soft)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,16px);gap:3px;overflow-x:auto;padding-bottom:6px}
+.heat i{width:16px;height:16px;border-radius:4px;background:var(--line);display:block}
+.heatwrap{display:flex;gap:6px}.heatwrap .dl{display:grid;grid-template-rows:repeat(7,16px);gap:3px;font-size:11px;color:var(--mute)}
+.hl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin-top:8px}.hl i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.health td{padding:8px 4px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,15,20,.45);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal[hidden]{display:none}
+.sheet{background:var(--card);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:20px}}
+.sheet .fgrid{grid-template-columns:1fr}.sheet .fgrp{box-shadow:none}.sheet .grp{grid-template-columns:1fr;gap:8px}.sheet .grp .fg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.sheet .acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+@media(max-width:720px){.logo img.full{display:none}.logo .ic{display:block;height:38px}main{padding-top:16px}.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:12px}.kpi svg{display:none}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#overview" aria-label="Blue Ember Farms home"><img class="full" src="lockup.png" alt="Blue Ember Farms"><img class="ic" src="icon.png" alt=""></a>
+  <nav id="nav"><a href="#overview">Overview</a><a href="#record">Record</a><a href="#inventory">Inventory</a><a href="#charts">Charts</a><a href="#growth">Growth</a><a href="#customers">Customers</a><a href="#money">Money</a><a href="#history">History</a></nav>
+  <div id="userBox" hidden style="display:flex;align-items:center;gap:8px;flex:none"><span class="note" id="userName"></span><button class="rowbtn" id="signOut" type="button">Sign out</button></div>
+</header>
+<main>
+<div id="status" class="banner" hidden></div>
+
+<section data-v="overview">
+  <div class="head"><div><h1 id="headline">Overview</h1><p id="sub"></p></div>
+    <div class="period"><select class="sm" id="ovP" aria-label="Time range"><option value="7">Last 7 days</option><option value="tw">This week</option><option value="lw">Last week</option><option value="30">Last 30 days</option><option value="tm" selected>This month</option><option value="lm">Last month</option><option value="90">Last 3 months</option><option value="ty">This year</option><option value="all">All records</option><option value="custom">Choose dates…</option></select>
+      <span id="ovCustom" hidden><input type="date" id="ovFrom" aria-label="From"> – <input type="date" id="ovTo" aria-label="To"></span></div></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+    <div class="ch"><div><h3 id="ovTitle">Crates collected and sold</h3><p class="note" id="ovNote"></p></div>
+      <div class="seg" id="ovType"><button data-v="bar" class="on">Bars</button><button data-v="line">Lines</button></div></div>
+    <div class="filters">
+      <div class="seg" id="ovBy"><button data-v="day" class="on">Daily</button><button data-v="week">Weekly</button><button data-v="month">Monthly</button></div>
+      <select class="sm" id="ovRange" hidden aria-label="Dates"><option value="30">Last 30 days</option><option value="84" selected>Last 12 weeks</option><option value="182">Last 6 months</option><option value="ytd">This year</option><option value="all">All records</option></select>
+    </div>
+    <div class="chips" id="ovMet" style="margin-bottom:12px"></div>
+    <div class="fig"><canvas id="cOver"></canvas></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Average day of the week</h3><p class="note">Crates per weekday, last 90 days</p><div class="fig sm" style="margin-top:10px"><canvas id="cDow"></canvas></div></div>
+    <div class="card"><h3>Recent activity</h3><p class="note">Who recorded or changed what, newest first.</p><div id="activity" style="margin-top:8px"><p class="note">Nothing yet.</p></div></div>
+    <div class="card"><h3>What is being recorded</h3><p class="note">Last 30 days. The more of these are filled in, the more the charts can show.</p><div id="health" style="margin-top:8px"></div></div>
+  </div>
+</section>
+
+<section data-v="record">
+  <div class="head"><div><h2>Record</h2><p>What would you like to record?</p></div></div>
+  <div class="tiles" id="recSeg">
+    <button data-f="days" class="on"><svg viewBox="0 0 24 24"><path d="M12 3c-3.5 0-6 5.5-6 9.5a6 6 0 0 0 12 0C18 8.5 15.5 3 12 3z"/></svg><b>Daily count</b><small>Eggs collected and sold</small></button>
+    <button data-f="sales"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg><b>Sale</b><small>One buyer, one sale</small></button>
+    <button data-f="expenses"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><b>Expense</b><small>Feed, drugs, labour…</small></button>
+    <button data-f="income"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg><b>Other income</b><small>Manure, old birds…</small></button>
+  </div>
+  <div class="card" id="recCard"><div id="recForm"></div></div>
+</section>
+
+<section data-v="inventory">
+  <div class="head"><div><h2>Inventory</h2><p id="invSub">Crates in the store: what came in, what went out, and what should be there now.</p></div>
+    <div class="seg" id="invSeg"><button data-v="eggs" class="on">Eggs</button><button data-v="feed">Feed</button></div></div>
+  <div id="invEggs">
+  <div id="invBanner"></div>
+  <div class="kpis" id="invKpis"></div>
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card"><div class="ch"><div><h3>Stock in the store</h3><p class="note">Crates at the end of each day. Dots are physical counts.</p></div>
+      <select class="sm" id="invRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select></div>
+      <div class="fig sm"><canvas id="cInv"></canvas></div></div>
+    <div class="card"><h3>Count the store</h3><p class="note">Count the crates in the store, ideally every Saturday. The count replaces the estimate, and any difference shows below.</p>
+      <form id="fCount" style="margin-top:12px"><fieldset><div class="fg"><label>Date<input type="date" name="date" required></label><label>Full crates counted<input type="number" name="store" min="0" step="1" inputmode="numeric" required></label><label>Loose eggs counted<input type="number" name="storePcs" min="0" max="29" step="1" inputmode="numeric"></label></div></fieldset>
+      <div><button class="btn" type="submit">Save count</button><div class="msg"></div></div></form></div>
+  </div>
+  <div class="card scroll"><div class="ch"><div><h3>Stock ledger</h3><p class="note">Opening + collected − sold − cracked = expected. Where a count was made, the difference shows.</p></div>
+    <select class="sm" id="invRows" aria-label="Rows"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="9999">All</option></select></div>
+    <table id="invTab" class="stack"></table></div>
+  </div>
+  <div id="invFeed" hidden>
+  <div id="fdBanner"></div>
+  <div class="kpis" id="fdKpis"></div>
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card"><div class="ch"><div><h3>Feed in stock</h3><p class="note">Bags at the end of each day. Dots are physical counts; the dashed line is the reorder level.</p></div>
+      <select class="sm" id="fdRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select></div>
+      <div class="fig sm"><canvas id="cFeed"></canvas></div></div>
+    <div class="card"><h3>Count the feed</h3><p class="note">Count the bags in the store to confirm or correct the figure. The count replaces the estimate, and any difference shows in the ledger.</p>
+      <div id="feedCountForm" style="margin-top:12px"></div>
+      <p class="note" style="margin-top:6px">Feed bought is recorded as an <a href="#record" data-goto="expenses">Expense</a> (category Feed). Bags used each day go in the <a href="#record" data-goto="days">Daily count</a>.</p></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><h3>Feed settings</h3><p class="note">Used to work out the reorder date and grams of feed per bird.</p>
+      <form id="fFeedSet" style="margin-top:12px;flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:12px"><fieldset style="flex:1 1 320px"><div class="fg">
+        <label class="fld">Reorder when feed will last fewer than<div class="num"><input type="number" name="reorderDays" min="1" step="1" inputmode="numeric" required><i>days</i></div></label>
+        <label class="fld">Weight of one bag<div class="num"><input type="number" name="bagKg" min="1" step="0.5" inputmode="decimal" required><i>kg</i></div></label>
+      </div></fieldset><div><button class="btn sec" type="submit">Save settings</button><div class="msg"></div></div></form>
+</div>
+  <div class="card scroll"><div class="ch"><div><h3>Feed ledger</h3><p class="note">Start + bought − used = expected bags. Where a count was made, the difference shows.</p></div>
+    <select class="sm" id="fdRows" aria-label="Rows"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="9999">All</option></select></div>
+    <table id="fdTab" class="stack"></table></div>
+  </div>
+</section>
+
+<section data-v="charts">
+  <div class="head"><div><h2>Charts</h2><p>Pick up to four figures, the dates and the kind of chart. Compare and contrast freely.</p></div></div>
+  <div class="card">
+    <div style="margin-bottom:14px"><b style="font-size:12px;color:var(--mute)">Figures</b><div class="chips" id="xMet" style="margin-top:6px"></div></div>
+    <div class="ctl">
+      <div><b>Group by</b><div class="seg" id="xBy"><button data-v="day">Day</button><button data-v="week" class="on">Week</button><button data-v="month">Month</button><button data-v="year">Year</button></div></div>
+      <div><b>Dates</b><div style="display:flex;gap:6px"><select id="xRT" aria-label="Range type"><option value="all">All records</option><option value="year">A year</option><option value="month">A month</option><option value="week">A week</option><option value="custom">From – to</option></select><select id="xRV" aria-label="Which" hidden></select></div>
+        <div id="xCustom" style="display:flex;gap:6px;margin-top:6px" hidden><input type="date" id="xFrom" aria-label="From"><input type="date" id="xTo" aria-label="To"></div></div>
+      <div><b>Chart</b><select id="xType"><option value="line">Line</option><option value="bar">Bars side by side</option><option value="area">Area</option><option value="stacked">Stacked bars</option><option value="combo">Bars + line</option><option value="scatter">Scatter: first figure against second</option><option value="pie">Doughnut: share of each period</option><option value="heat">Calendar heat map (daily)</option></select></div>
+      <div><b>Show values as</b><select id="xScale"><option value="actual">Actual numbers</option><option value="index">Index (first period = 100)</option><option value="pct">% change from the period before</option><option value="cum">Running total</option></select></div>
+      <div><b>Compare with</b><select id="xCmp"><option value="none">Nothing</option><option value="prev">The period before</option><option value="ly">Same dates last year</option></select></div>
+    </div>
+  </div>
+  <div class="card"><h3 id="xTitle"></h3><p class="note" id="xNote"></p><div class="fig" id="xFig" style="margin-top:12px"><canvas id="cX"></canvas></div><div id="xHeat" hidden style="margin-top:12px"></div></div>
+  <div class="card scroll"><table id="xTab" class="stack"></table></div>
+  <div class="card">
+    <div class="ch"><div><h3 id="bTitle">Breakdown</h3><p class="note" id="bNote">Uses the same dates as above.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><select class="sm" id="bWhat" aria-label="Break down"><option value="custSales">Egg sales by customer</option><option value="custType">Crates by type of buyer</option><option value="grade">Crates by egg grade</option><option value="expCat">Expenses by category</option><option value="incSrc">Other income by source</option><option value="money">Where the income goes</option><option value="dowSold">Crates sold by weekday</option><option value="dowCol">Crates collected by weekday</option></select>
+      <div class="seg" id="bType"><button data-v="doughnut" class="on">Doughnut</button><button data-v="bar">Bars</button><button data-v="polarArea">Polar</button></div></div></div>
+    <div class="fig sm"><canvas id="cB"></canvas></div></div>
+</section>
+
+<section data-v="growth">
+  <div class="head"><div><h2>Growth</h2><p>Change compares the average per day with the period before, so an unfinished week or month is still fair. Weeks start on Monday.</p></div></div>
+  <div class="filters"><div class="seg" id="gPer"><button data-p="day">Day</button><button data-p="week" class="on">Week</button><button data-p="month">Month</button><button data-p="year">Year</button></div>
+    <div class="seg" id="gMet"><button data-m="sold" class="on">Crates sold</button><button data-m="collected">Collected</button><button data-m="eggRev">Egg sales</button><button data-m="profit">Profit</button></div></div>
+  <div class="card scroll"><table id="gTab" class="stack"></table></div>
+</section>
+
+<section data-v="customers">
+  <div class="head"><div><h2>Customers</h2><p>Who buys the most, who is slipping away, and whether supply meets demand.</p></div>
+    <div class="seg" id="cPer"><button data-d="30">30 days</button><button data-d="90" class="on">90 days</button><button data-d="0">All time</button></div></div>
+  <div id="demand"></div>
+  <div id="custBody"></div>
+</section>
+
+<section data-v="money">
+  <div class="head"><div><h2>Money</h2><p>Income, costs and profit by month.</p></div></div>
+  <div id="costBody"></div>
+</section>
+
+<section data-v="history">
+  <div class="head"><div><h2>History</h2><p>Tap See more for the full details of an entry, or Edit to change or delete it.</p></div>
+    <div class="seg" id="hSeg"><button data-h="days" class="on">Daily counts</button><button data-h="sales">Sales</button><button data-h="feed">Feed counts</button><button data-h="expenses">Expenses</button><button data-h="income">Other income</button></div></div>
+  <div class="card scroll" id="histBody"></div>
+</section>
+</main>
+
+<div class="modal" id="login" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lgT" style="max-width:420px">
+  <img src="lockup.png" alt="Blue Ember Farms" style="height:56px;display:block;margin-bottom:12px"><h3 id="lgT">Sign in</h3><p class="note">Use the email and password the farm owner set up for you.</p>
+  <form id="fLogin" style="margin-top:14px;gap:12px"><label>Email<input type="email" name="email" required autocomplete="username"></label><label>Password<input type="password" name="pw" required autocomplete="current-password"></label>
+  <button class="btn" type="submit">Sign in</button><button class="rowbtn" type="button" id="forgot" style="align-self:flex-start">Forgot password?</button><div class="msg"></div></form></div></div>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <h3 id="mTitle">Edit entry</h3><p class="note" id="mNote"></p><div id="mForm" style="margin-top:14px"></div>
+</div></div>
+
+<script src="firebase-config.js" onerror="void 0"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+const PRICE=5000;
+const S={days:new Map(),sales:[],expenses:[],income:[],feed:[],fset:{reorderDays:7,bagKg:25},canWrite:true};
+let db=null;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
+const fN=(n,d=0)=>n==null||!isFinite(n)?'–':Number(n).toLocaleString('en-NG',{maximumFractionDigits:d});
+const fNaira=n=>n==null||!isFinite(n)?'–':(n<0?'−₦':'₦')+fN(Math.abs(n));
+const short=n=>{const a=Math.abs(n);return a>=1e9?(n/1e9).toFixed(2)+'bn':a>=1e6?(n/1e6).toFixed(a>=1e8?0:a>=1e7?1:2)+'m':a>=1e4?(n/1e3).toFixed(0)+'k':fN(n)};
+const sNaira=n=>n==null||!isFinite(n)?'–':(n<0?'−₦':'₦')+short(Math.abs(n));
+const pct=x=>x==null||!isFinite(x)?'–':(x>0?'+':'')+x.toFixed(1)+'%';
+const cls=x=>x==null||!isFinite(x)?'':x>=0?'up':'dn';
+const D=s=>new Date(s+'T00:00:00Z'),iso=d=>d.toISOString().slice(0,10),addD=(d,n)=>new Date(d.getTime()+n*864e5);
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const monday=d=>addD(d,-((d.getUTCDay()+6)%7));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const dLabel=s=>{const d=D(s);return d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+const dow=s=>(D(s).getUTCDay()+6)%7;
+const status=t=>{const b=$('#status');b.hidden=!t;b.textContent=t||''};
+const named=(v,o)=>v==='Other'&&o?String(o):String(v||'');
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+const COL=['#00aeef','#f26b21','#7a8691','#22a06b','#7c5cbf','#e5b000','#d6336c','#0b6e99','#a0522d','#14b8a6','#9ca3af','#4f46e5'];
+
+/* ---------- metrics ---------- */
+const M={
+ collected:{l:'Crates collected',u:'crates'},sold:{l:'Crates sold',u:'crates'},pcs:{l:'Loose eggs',u:'eggs'},left:{l:'Crates left over',u:'crates'},
+ eggRev:{l:'Egg sales',u:'naira'},otherInc:{l:'Other income',u:'naira'},income:{l:'Total income',u:'naira'},expense:{l:'Expenses',u:'naira'},
+ feedCost:{l:'Feed cost',u:'naira'},profit:{l:'Profit',u:'naira'},price:{l:'Average price per crate',u:'naira',avg:1},
+ mortality:{l:'Birds died',u:'birds'},cracked:{l:'Cracked eggs',u:'eggs'},feed:{l:'Feed used (bags)',u:'bags'},
+ birds:{l:'Birds alive',u:'birds',avg:1},lay:{l:'Lay rate',u:'%',avg:1},buyers:{l:'Customers buying',u:'people',avg:1},store:{l:'Store balance (est.)',u:'crates',avg:1}};
+const fmtU=(u,v)=>v==null||!isFinite(v)?'–':u==='naira'?fNaira(v):u==='%'?v.toFixed(1)+'%':fN(v,u==='bags'||u==='crates'?1:0);
+const tick=(u,v)=>u==='naira'?sNaira(v):u==='pctc'||u==='%'?v+'%':short(v);
+const unitAxis=u=>({crates:'Crates',eggs:'Eggs',naira:'Naira (₦)',birds:'Birds',bags:'Bags','%':'%',people:'People',index:'Index',pctc:'% change'}[u]||u);
+
+/* ---------- facts ---------- */
+const EGG=30;
+const stockTxt=e=>{if(e==null||!isFinite(e))return'–';const neg=e<0,a=Math.round(Math.abs(e)),c=Math.floor(a/EGG),p=a%EGG;return (neg?'−':'')+fN(c)+' crates'+(p?' + '+p+' eggs':'')};
+function facts(){
+  const sB=new Map(),eB=new Map(),iB=new Map();
+  for(const s of S.sales){const a=sB.get(s.date)||{c:0,r:0,b:new Set()};a.c+=num(s.crates);a.r+=num(s.crates)*num(s.price);a.b.add(String(s.customer||'').trim().toLowerCase());sB.set(s.date,a)}
+  for(const e of S.expenses){const a=eB.get(e.date)||{t:0,f:0};a.t+=num(e.amount);if(e.category==='Feed')a.f+=num(e.amount);eB.set(e.date,a)}
+  for(const i of S.income)iB.set(i.date,(iB.get(i.date)||0)+num(i.amount));
+  for(const f of S.feed)if(f.action==='Bought feed'&&num(f.price)){const a=eB.get(f.date)||{t:0,f:0},v=num(f.bags)*num(f.price);a.t+=v;a.f+=v;eB.set(f.date,a)}
+  const dates=[...S.days.keys(),...sB.keys(),...eB.keys(),...iB.keys()].filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort();
+  if(!dates.length)return[];
+  const out=[];let d=D(dates[0]),bal=0,q=[];const end=D(dates.at(-1));
+  const take=n=>{while(n>0&&q.length){const t=Math.min(n,q[0].e);q[0].e-=t;n-=t;if(q[0].e<=0)q.shift()}};
+  while(d<=end){const k=iso(d),x=S.days.get(k)||{},sl=sB.get(k),ex=eB.get(k)||{t:0,f:0},oi=iB.get(k)||0;
+    const price=num(x.price)||PRICE,sold=sl?sl.c:num(x.sold),rev=sl?sl.r:num(x.sold)*price,col=num(x.collected),pcs=num(x.pcs),cr=num(x.cracked);
+    const open=bal,inE=col*EGG+pcs,outE=sold*EGG,lostE=cr;
+    if(inE)q.push({d:k,e:inE});take(outE+lostE);bal+=inE-outE-lostE;const expected=bal;
+    let count=null,diff=null;
+    if(x.store!=null&&x.store!==''){count=num(x.store)*EGG+num(x.storePcs);diff=count-bal;if(diff<0)take(-diff);else if(diff>0)q.unshift({d:k,e:diff});bal=count}
+    if(bal<=0)q=[];
+    const old=q.filter(b=>(D(k)-D(b.d))/864e5>21).reduce((a,b)=>a+b.e,0);
+    out.push({date:k,collected:col,pcs,sold,eggRev:rev,otherInc:oi,expense:ex.t,feedCost:ex.f,mortality:num(x.mortality),cracked:cr,feed:num(x.feed),
+      birds:x.birds!=null&&x.birds!==''?num(x.birds):null,buyers:sl?sl.b:null,store:bal/EGG,rec:S.days.has(k)||!!sl,
+      inv:{open,inE,outE,lostE,expected,count,diff,close:bal,oldest:q.length?(D(k)-D(q[0].d))/864e5:null,old}});
+    d=addD(d,1)}
+  return out;
+}
+const gKey=(by,s)=>by==='all'?'all':by==='day'?s:by==='week'?iso(monday(D(s))):by==='month'?s.slice(0,7):s.slice(0,4);
+const gLabel=(by,k)=>by==='day'?DOW[dow(k)]+' '+dLabel(k):by==='week'?'Wk '+dLabel(k):by==='month'?MON[+k.slice(5,7)-1]+' '+k.slice(2,4):k;
+function group(rows,by){
+  const m=new Map();
+  for(const r of rows){const k=gKey(by,r.date);let g=m.get(k);if(!g){g={k,days:0,collected:0,pcs:0,sold:0,eggRev:0,otherInc:0,expense:0,feedCost:0,mortality:0,cracked:0,feed:0,bS:0,bN:0,lE:0,lB:0,buy:new Set(),store:null};m.set(k,g)}
+    g.days++;for(const f of ['collected','pcs','sold','eggRev','otherInc','expense','feedCost','mortality','cracked','feed'])g[f]+=r[f];
+    if(r.birds){g.bS+=r.birds;g.bN++;if(r.collected){g.lE+=r.collected*30+r.pcs;g.lB+=r.birds}}
+    if(r.buyers)for(const b of r.buyers)g.buy.add(b);g.store=r.store}
+  const list=[...m.values()].sort((a,b)=>a.k<b.k?-1:1);
+  for(const g of list){g.left=g.collected-g.sold;g.income=g.eggRev+g.otherInc;g.profit=g.income-g.expense;g.price=g.sold?g.eggRev/g.sold:null;
+    g.birds=g.bN?g.bS/g.bN:null;g.lay=g.birds&&g.collected?(g.collected*EGG+g.pcs)/(g.birds*g.days)*100:null;g.buyers=g.buy.size||null}
+  return list;
+}
+
+/* ---------- chart helpers ---------- */
+const charts={};
+function mk(id,cfg){
+  if(!window.Chart){const c=$('#'+id);if(c)c.parentElement.innerHTML='<p class="note">Charts could not load. Check the internet connection and reload.</p>';return}
+  charts[id]?.destroy();
+  Chart.defaults.color=css('--mute');Chart.defaults.font.family='Inter';Chart.defaults.font.size=12;Chart.defaults.borderColor=css('--line');
+  const o=cfg.options=cfg.options||{};o.maintainAspectRatio=false;o.animation={duration:350};
+  o.plugins=Object.assign({legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,boxHeight:8,padding:14}}},o.plugins||{});
+  o.plugins.tooltip=Object.assign({backgroundColor:'#1b1f23',titleColor:'#fff',bodyColor:'#e8edf2',padding:10,cornerRadius:10,boxPadding:4,usePointStyle:true,titleFont:{weight:'700'}},o.plugins.tooltip||{});
+  charts[id]=new Chart($('#'+id),cfg)}
+const grad=(hex)=>ctx=>{const c=ctx.chart,a=c.chartArea;if(!a)return hex+'33';const g=c.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,hex+'55');g.addColorStop(1,hex+'05');return g};
+function axesFor(units,stacked,zero=true){const y={};units.forEach((u,i)=>y['y'+i]={position:i?'right':'left',beginAtZero:zero,stacked,border:{display:false},grid:{drawOnChartArea:!i,color:css('--line')},
+  title:{display:true,text:unitAxis(u),font:{size:11}},ticks:{maxTicksLimit:6,callback:v=>tick(u,v)}});return y}
+const xAxis=stacked=>({stacked,grid:{display:false},border:{display:false},ticks:{maxRotation:0,autoSkip:true,autoSkipPadding:14}});
+
+/* ---------- overview ---------- */
+const OV={by:'day',range:'84',met:['collected','sold'],type:'bar'};
+const OVM=['collected','sold','pcs','eggRev','profit','expense','mortality','cracked'];
+const OVP={from:'',to:''};
+function ovRange(rows){const t=today(),d=D(t),p=$('#ovP').value;
+  if(p==='7'||p==='30'||p==='90')return [iso(addD(d,-(+p)+1)),t,{'7':'the last 7 days','30':'the last 30 days','90':'the last 3 months'}[p]];
+  if(p==='tw')return [iso(monday(d)),t,'this week'];
+  if(p==='lw'){const m=monday(d);return [iso(addD(m,-7)),iso(addD(m,-1)),'last week']}
+  if(p==='tm')return [t.slice(0,8)+'01',t,MON[d.getUTCMonth()]+' so far'];
+  if(p==='lm'){const a=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1)),b=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),0));return [iso(a),iso(b),MON[a.getUTCMonth()]+' '+a.getUTCFullYear()]}
+  if(p==='ty')return [t.slice(0,4)+'-01-01',t,t.slice(0,4)+' so far'];
+  if(p==='custom'&&OVP.from&&OVP.to){const [a,b]=[OVP.from,OVP.to].sort();return [a,b,dLabel(a)+' – '+dLabel(b)+' '+b.slice(0,4)]}
+  return [rows[0]?.date||t,t,'all records']}
+function renderOverview(rows){
+  const [a,b,lab]=ovRange(rows),len=Math.round((D(b)-D(a))/864e5)+1;
+  const pa=iso(addD(D(a),-len)),pb=iso(addD(D(a),-1));
+  const cur=rows.filter(r=>r.date>=a&&r.date<=b),prv=rows.filter(r=>r.date>=pa&&r.date<=pb);
+  const A=group(cur,'all')[0],P=group(prv,'all')[0],hasP=$('#ovP').value!=='all'&&prv.some(r=>r.rec);
+  const recDays=cur.filter(r=>r.rec).length,prevRec=prv.filter(r=>r.rec).length;
+  const chg=f=>{if(!hasP||!A||!P||!recDays||!prevRec)return null;const x=A[f]/recDays,y=P[f]/prevRec;if(!isFinite(x)||!isFinite(y)||!y)return null;return (x/y-1)*100*(y<0?-1:1)};
+  $('#headline').textContent=A&&A.eggRev?`${sNaira(A.eggRev)} egg sales in ${lab}`:'Overview';
+  const c=chg('eggRev');
+  $('#sub').textContent=!A?'No records in these dates yet.':(c!=null?`${c>=0?'Up':'Down'} ${Math.abs(c).toFixed(0)}% a day on the ${len} days before. `:'')+`${recDays} of ${len} days recorded. Latest record ${dLabel(rows.at(-1).date)}.`;
+  const by=len>70?'week':'day',sg=group(cur,by),spark=f=>sg.map(g=>by==='week'?g[f]/g.days:g[f]);
+  const endInv=cur.at(-1)?.inv,lc=[...rows].reverse().find(r=>r.inv.count!=null);
+  const k=A?[
+    {l:'Crates collected',v:fN(A.collected),n:fN(A.collected/Math.max(1,recDays),1)+' a day',c:chg('collected'),sp:spark('collected')},
+    {l:'Crates sold',v:fN(A.sold),n:fN(A.sold/Math.max(1,recDays),1)+' a day',c:chg('sold'),sp:spark('sold')},
+    {l:'Egg sales',v:sNaira(A.eggRev),full:fNaira(A.eggRev),n:A.sold?'Average '+fNaira(A.eggRev/A.sold)+' a crate':'',c:chg('eggRev'),sp:spark('eggRev')},
+    {l:'Total income',v:sNaira(A.income),full:fNaira(A.income),n:A.otherInc?sNaira(A.otherInc)+' from other income':'Eggs only',c:chg('income'),sp:spark('income')},
+    {l:'Expenses',v:sNaira(A.expense),full:fNaira(A.expense),n:A.feedCost?sNaira(A.feedCost)+' on feed':A.expense?'':'None recorded',c:chg('expense'),bad:1,sp:spark('expense')},
+    {l:'Profit',v:sNaira(A.profit),full:fNaira(A.profit),n:!A.expense?'No costs recorded yet':A.income?'Margin '+(A.profit/A.income*100).toFixed(0)+'%':'',c:chg('profit'),sp:spark('profit')},
+    {l:'Lay rate',v:A.lay!=null?A.lay.toFixed(1)+'%':'–',n:A.lay!=null?'Eggs per bird per day':'Record birds alive to see this',c:A.lay!=null&&P?.lay?A.lay-P.lay:null,pp:1},
+    {l:'Birds died',v:fN(A.mortality),n:A.cracked?fN(A.cracked)+' cracked eggs':'',c:chg('mortality'),bad:1},
+    {l:'In store at the end',v:endInv?fN(Math.floor(endInv.close/EGG))+' crates':'–',full:endInv?stockTxt(endInv.close):'',n:lc?'Last counted '+dLabel(lc.date):'Estimate, never counted'}]:[];
+  const sp=a=>{if(!a||a.length<2)return'';const mx=Math.max(...a),mn=Math.min(...a),r=mx-mn||1;return `<svg viewBox="0 0 90 30" aria-hidden="true"><polyline fill="none" stroke="#00aeef" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${a.map((v,i)=>`${(i/(a.length-1)*86+2).toFixed(1)},${(27-(v-mn)/r*24).toFixed(1)}`).join(' ')}"/></svg>`};
+  const chip=x=>{if(x.c==null||!isFinite(x.c))return'<span></span>';const good=x.bad?x.c<=0:x.c>=0;return `<span class="chg ${good?'up':'dn'}" title="Average per recorded day, compared with the ${len} days before">${x.c>=0?'▲':'▼'} ${Math.abs(x.c).toFixed(1)}${x.pp?' pts':'%'}</span>`};
+  $('#kpis').innerHTML=k.length?k.map(x=>`<div class="kpi"><span class="l">${esc(x.l)}</span><span class="v" title="${esc(x.full||x.v)}">${esc(x.v)}</span><span class="note">${esc(x.n||'')}</span><div class="row">${chip(x)}${sp(x.sp)}</div></div>`).join(''):'<div class="banner">No records in these dates. Pick another time range.</div>';
+  /* main chart uses the same dates */
+  const gs=group(cur,OV.by),labels=gs.map(g=>gLabel(OV.by,g.k));
+  const units=[...new Set(OV.met.map(k=>M[k].u))];
+  $('#ovTitle').textContent=OV.met.map(k=>M[k].l).join(', ');
+  $('#ovNote').textContent=gs.length?`${dLabel(a)} – ${dLabel(b)} ${b.slice(0,4)} · ${gs.length} ${OV.by==='day'?'days':OV.by+'s'}`:'No records in these dates';
+  const ds=OV.met.map((k,i)=>{const col=COL[OVM.indexOf(k)%COL.length];const ln=OV.type==='line';
+    return {type:ln?'line':'bar',label:M[k].l,data:gs.map(g=>g[k]),yAxisID:'y'+units.indexOf(M[k].u),backgroundColor:ln?grad(col):col,borderColor:col,borderWidth:ln?2.5:0,fill:ln&&OV.met.length<3,tension:.35,pointRadius:labels.length>40?0:3,pointHoverRadius:5,borderRadius:6,maxBarThickness:28}});
+  mk('cOver',{type:'bar',data:{labels,datasets:ds},options:{interaction:{mode:'index',intersect:false},
+    plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmtU(M[OV.met[c.datasetIndex]].u,c.raw)}`,afterBody:it=>{const g=gs[it[0].dataIndex];return OV.by!=='day'?`${g.days} days`:''}}}},
+    scales:{x:xAxis(false),...axesFor(units,false)}}});
+  const cut=iso(addD(D(today()),-90)),r9=rows.filter(r=>r.date>=cut&&r.rec),dw=DOW.map(()=>({s:0,c:0,n:0}));
+  for(const r of r9){const a=dw[dow(r.date)];a.s+=r.sold;a.c+=r.collected;a.n++}
+  mk('cDow',{type:'bar',data:{labels:DOW,datasets:[{label:'Collected',data:dw.map(a=>a.n?a.c/a.n:0),backgroundColor:COL[0],borderRadius:6,maxBarThickness:22},{label:'Sold',data:dw.map(a=>a.n?a.s/a.n:0),backgroundColor:COL[1],borderRadius:6,maxBarThickness:22}]},
+    options:{plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fN(c.raw,1)} crates a day`}}},scales:{x:xAxis(false),...axesFor(['crates'],false)}}});
+  const c30=iso(addD(D(today()),-30)),dd=[...S.days.values()].filter(d=>d.date>=c30),n=Math.max(1,dd.length);
+  const items=[['Daily counts entered',dd.length,30],['Birds counted',dd.filter(d=>d.birds).length,n],['Feed recorded',dd.filter(d=>d.feed).length,n],['Deaths or cracks noted',dd.filter(d=>d.mortality!=null||d.cracked!=null).length,n],
+    ['Store counts (weekly)',dd.filter(d=>d.store!=null&&d.store!=='').length,4],['Sales with customer names',S.sales.filter(s=>s.date>=c30).length,null],['Expenses recorded',S.expenses.filter(e=>e.date>=c30).length,null]];
+  $('#health').innerHTML='<table class="health">'+items.map(([l,v,t])=>`<tr><td>${esc(l)}</td><td class="n">${v}${t?' / '+t:''}</td><td style="width:34%">${t?`<div class="bar"><i style="width:${Math.min(100,v/t*100).toFixed(0)}%;background:${v/t<.5?'var(--ember)':'var(--blue)'}"></i></div>`:''}</td></tr>`).join('')+'</table>';
+}
+$('#ovMet').innerHTML=OVM.map((k,i)=>`<button class="chip${OV.met.includes(k)?' on':''}" data-k="${k}"><i style="background:${COL[i%COL.length]}"></i>${esc(M[k].l)}</button>`).join('');
+$('#ovMet').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k,i=OV.met.indexOf(k);
+  if(i>=0){if(OV.met.length>1)OV.met.splice(i,1)}else{OV.met.push(k);if(OV.met.length>3)OV.met.shift();while(new Set(OV.met.map(x=>M[x].u)).size>2)OV.met.splice(OV.met.findIndex(x=>x!==k),1)}
+  $$('#ovMet .chip').forEach(c=>c.classList.toggle('on',OV.met.includes(c.dataset.k)));render()});
+
+/* ---------- chart explorer ---------- */
+const X={met:['collected','sold'],by:'week',rt:'all',rv:'',from:'',to:'',type:'line',scale:'actual',cmp:'none'};
+const MK=Object.keys(M);
+$('#xMet').innerHTML=MK.map((k,i)=>`<button class="chip${X.met.includes(k)?' on':''}" data-k="${k}"><i style="background:${COL[i%COL.length]}"></i>${esc(M[k].l)}</button>`).join('');
+$('#xMet').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k,i=X.met.indexOf(k);
+  if(i>=0){if(X.met.length>1)X.met.splice(i,1)}else{X.met.push(k);if(X.met.length>4)X.met.shift()}
+  $$('#xMet .chip').forEach(c=>c.classList.toggle('on',X.met.includes(c.dataset.k)));renderX()});
+const xCol=k=>COL[MK.indexOf(k)%COL.length];
+function rangeOf(rows){
+  if(X.rt==='year'&&X.rv)return [X.rv+'-01-01',X.rv+'-12-31'];
+  if(X.rt==='month'&&X.rv){const y=+X.rv.slice(0,4),mm=+X.rv.slice(5,7);return [X.rv+'-01',iso(new Date(Date.UTC(y,mm,0)))]}
+  if(X.rt==='week'&&X.rv)return [X.rv,iso(addD(D(X.rv),6))];
+  if(X.rt==='custom'&&X.from&&X.to)return X.from<=X.to?[X.from,X.to]:[X.to,X.from];
+  return [rows[0]?.date,rows.at(-1)?.date];
+}
+function prevRange(r){
+  if(X.cmp==='ly'){const f=s=>{const d=D(s);d.setUTCFullYear(d.getUTCFullYear()-1);return iso(d)};return [f(r[0]),f(r[1])]}
+  if(X.rt==='month'){const d=D(r[0]);const p=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1));return [iso(p),iso(new Date(Date.UTC(p.getUTCFullYear(),p.getUTCMonth()+1,0)))]}
+  if(X.rt==='year'){const y=+r[0].slice(0,4)-1;return [y+'-01-01',y+'-12-31']}
+  const len=(D(r[1])-D(r[0]))/864e5+1;return [iso(addD(D(r[0]),-len)),iso(addD(D(r[0]),-1))]}
+function fillRangeOptions(rows){
+  const sel=$('#xRV'),rt=X.rt;sel.hidden=!['year','month','week'].includes(rt);$('#xCustom').hidden=rt!=='custom';
+  if(sel.hidden)return;
+  const keys=[...new Set(rows.map(r=>rt==='year'?r.date.slice(0,4):rt==='month'?r.date.slice(0,7):iso(monday(D(r.date)))))].reverse();
+  const lab=k=>rt==='year'?k:rt==='month'?MON[+k.slice(5,7)-1]+' '+k.slice(0,4):'Week of '+dLabel(k)+' '+k.slice(0,4);
+  if(!keys.includes(X.rv))X.rv=keys[0]||'';
+  sel.innerHTML=keys.map(k=>`<option value="${esc(k)}"${k===X.rv?' selected':''}>${esc(lab(k))}</option>`).join('');
+}
+function transform(vals,scale){
+  if(scale==='index'){const b=vals.find(v=>v);return vals.map(v=>v==null||!b?null:v/b*100)}
+  if(scale==='pct')return vals.map((v,i)=>i&&vals[i-1]?(v/vals[i-1]-1)*100:null);
+  if(scale==='cum'){let s=0;return vals.map(v=>(s+=v||0))}
+  return vals}
+function renderX(){
+  const rows=facts();fillRangeOptions(rows);
+  if(!rows.length){$('#xTitle').textContent='No records yet';return}
+  const r=rangeOf(rows),sub=rows.filter(x=>x.date>=r[0]&&x.date<=r[1]);
+  const gs=group(sub,X.by),labels=gs.map(g=>gLabel(X.by,g.k));
+  $('#xTitle').textContent=X.met.map(k=>M[k].l).join(' vs ');
+  let note=`${dLabel(r[0])} ${r[0].slice(0,4)} – ${dLabel(r[1])} ${r[1].slice(0,4)}, by ${X.by}. `;
+  const units=[...new Set(X.met.map(k=>M[k].u))];
+  let scale=X.scale;if(scale==='actual'&&units.length>2&&!['scatter','pie','heat'].includes(X.type)){scale='index';note+='These figures use more than two kinds of unit, so they are shown as an index (first period = 100). '}
+  const unitOf=k=>scale==='index'?'index':scale==='pct'?'pctc':M[k].u;
+  const axes=[...new Set(X.met.map(unitOf))];
+  let cmp=[];
+  if(X.cmp!=='none'){if(X.rt==='all')note+='Choose a year, month, week or dates to compare. ';else{const pr=prevRange(r),ps=group(rows.filter(x=>x.date>=pr[0]&&x.date<=pr[1]),X.by);
+    if(ps.length){cmp=X.met.slice(0,2).map(k=>({k,vals:transform(ps.map(g=>g[k]),scale).slice(0,gs.length),labels:ps.map(g=>gLabel(X.by,g.k))}));note+=`Dashed lines show ${dLabel(pr[0])} – ${dLabel(pr[1])} ${pr[1].slice(0,4)}, lined up period by period. `}
+    else note+='No records for the comparison dates. '}}
+  $('#xFig').hidden=X.type==='heat';$('#xHeat').hidden=X.type!=='heat';
+  const fmtTip=(k,v)=>scale==='index'?fN(v,1):scale==='pct'?pct(v):fmtU(M[k].u,v);
+  if(X.type==='heat'){heat(sub,X.met[0]);note+='Each square is one day; darker blue means more.'}
+  else if(X.type==='scatter'){
+    if(X.met.length<2)note+='Pick two figures for a scatter chart. ';
+    const [a,b]=X.met;mk('cX',{type:'scatter',data:{datasets:[{label:labels.length+' '+X.by+'s',data:gs.map(g=>({x:g[a],y:g[b]})),backgroundColor:'#00aeefaa',borderColor:'#00aeef',pointRadius:6,pointHoverRadius:8}]},
+      options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${labels[c.dataIndex]}: ${M[a].l} ${fmtU(M[a].u,c.raw.x)} · ${M[b]?.l||''} ${fmtU(M[b]?.u,c.raw.y)}`}}},
+      scales:{x:{title:{display:true,text:M[a].l},ticks:{callback:v=>tick(M[a].u,v)},grid:{color:css('--line')}},y:{title:{display:true,text:M[b]?.l||''},ticks:{callback:v=>tick(M[b]?.u,v)},grid:{color:css('--line')}}}}});
+    note+='Each dot is one '+X.by+'. Dots rising to the right mean the two go up together.'}
+  else if(X.type==='pie'){const k=X.met[0],vals=gs.map(g=>Math.max(0,g[k]||0)),tot=vals.reduce((a,b)=>a+b,0)||1;
+    if(gs.length>14)note+='Many slices: group by month or year for a clearer doughnut. ';
+    mk('cX',{type:'doughnut',data:{labels,datasets:[{data:vals,backgroundColor:labels.map((_,i)=>COL[i%COL.length]),borderColor:css('--card'),borderWidth:2,hoverOffset:8}]},
+      options:{cutout:'62%',plugins:{legend:{position:'right'},tooltip:{callbacks:{label:c=>` ${c.label}: ${fmtU(M[k].u,c.raw)} (${(c.raw/tot*100).toFixed(0)}%)`}}}}});
+    note+='Share of '+M[k].l.toLowerCase()+' in each '+X.by+'.'}
+  else{
+    const ds=X.met.map((k,i)=>{const t=X.type==='combo'?(i?'line':'bar'):['area','line'].includes(X.type)?'line':'bar',col=xCol(k);
+      return {type:t,label:M[k].l,data:transform(gs.map(g=>g[k]),scale),yAxisID:'y'+axes.indexOf(unitOf(k)),backgroundColor:t==='line'?(X.type==='area'?grad(col):col):col,borderColor:col,borderWidth:t==='line'?2.5:0,fill:X.type==='area',tension:.35,pointRadius:labels.length>40?0:3,pointHoverRadius:5,borderRadius:6,maxBarThickness:30,order:t==='line'?0:1}});
+    cmp.forEach(c=>ds.push({type:'line',label:M[c.k].l+' (compared)',data:c.vals,yAxisID:'y'+axes.indexOf(unitOf(c.k)),borderColor:xCol(c.k),borderDash:[6,5],borderWidth:2,pointRadius:0,fill:false,tension:.35,cmpLabels:c.labels}));
+    mk('cX',{type:'bar',data:{labels,datasets:ds},options:{interaction:{mode:'index',intersect:false},
+      plugins:{tooltip:{callbacks:{label:c=>{const k=X.met.find(m=>c.dataset.label.startsWith(M[m].l));return ` ${c.dataset.label}${c.dataset.cmpLabels?' ('+(c.dataset.cmpLabels[c.dataIndex]||'')+')':''}: ${fmtTip(k,c.raw)}`}}}},
+      scales:{x:xAxis(X.type==='stacked'),...axesFor(axes,X.type==='stacked',scale!=='pct')}}});
+    if(X.type==='stacked'&&axes.length>1)note+='Stacking only adds figures that share a unit. ';
+  }
+  $('#xNote').textContent=note;
+  const tot=k=>{const v=gs.map(g=>g[k]).filter(v=>v!=null);if(!v.length)return null;return M[k].avg?v.reduce((a,b)=>a+b,0)/v.length:v.reduce((a,b)=>a+b,0)};
+  $('#xTab').innerHTML=`<thead><tr><th>${esc(X.by[0].toUpperCase()+X.by.slice(1))}</th><th class="n">Days</th>${X.met.map(k=>`<th class="n">${esc(M[k].l)}</th><th class="n">Change</th>`).join('')}</tr></thead><tbody>`+
+    gs.map((g,i)=>`<tr><td>${esc(labels[i])}</td><td class="n">${g.days}</td>${X.met.map(k=>{const p=gs[i-1],c=p&&p[k]&&g[k]!=null?(M[k].avg?g[k]/p[k]-1:(g[k]/g.days)/(p[k]/p.days)-1)*100:null;return `<td class="n">${esc(fmtU(M[k].u,g[k]))}</td><td class="n ${cls(c)}">${esc(pct(c))}</td>`}).join('')}</tr>`).reverse().join('')+
+    `<tr class="tot"><td>${X.met.some(k=>M[k].avg)?'Total / average':'Total'}</td><td class="n">${sub.length}</td>${X.met.map(k=>`<td class="n">${esc(fmtU(M[k].u,tot(k)))}</td><td></td>`).join('')}</tr></tbody>`;
+  renderB(sub);
+}
+function heat(rows,k){
+  const vals=rows.map(r=>({d:r.date,v:group([r],'day')[0][k]}));
+  const max=Math.max(1,...vals.map(x=>x.v||0)),pad=dow(rows[0]?.date||today());
+  const cell=x=>x?`<i title="${esc(DOW[dow(x.d)]+' '+dLabel(x.d)+': '+fmtU(M[k].u,x.v))}" style="background:${x.v?`color-mix(in srgb,#00aeef ${Math.round(15+85*Math.max(0,x.v)/max)}%,transparent)`:'var(--line)'}"></i>`:'<i style="visibility:hidden"></i>';
+  $('#xHeat').innerHTML=`<div class="heatwrap"><div class="dl">${DOW.map(d=>`<span>${d}</span>`).join('')}</div><div class="heat">${Array(pad).fill(null).map(cell).join('')}${vals.map(cell).join('')}</div></div>
+   <div class="hl">Less <i style="background:var(--line)"></i><i style="background:color-mix(in srgb,#00aeef 40%,transparent)"></i><i style="background:color-mix(in srgb,#00aeef 70%,transparent)"></i><i style="background:#00aeef"></i> More (highest ${esc(fmtU(M[k].u,max))})</div>`;
+}
+let bType='doughnut';
+function renderB(sub){
+  const w=$('#bWhat').value,r0=sub[0]?.date||'',r1=sub.at(-1)?.date||'',inR=x=>x.date>=r0&&x.date<=r1;
+  const sum=(arr,kf,vf)=>{const m=new Map();for(const x of arr){const k=kf(x);m.set(k,(m.get(k)||0)+vf(x))}return [...m].sort((a,b)=>b[1]-a[1])};
+  let data=[],u='naira',t='',empty='';
+  const sl=S.sales.filter(inR);
+  if(w==='custSales'){data=sum(sl,s=>String(s.customer||'Unnamed').trim(),s=>num(s.crates)*num(s.price));t='Egg sales by customer';empty='No sales with customer names in these dates yet.'}
+  if(w==='custType'){data=sum(sl,s=>named(s.type,s.typeOther),s=>num(s.crates));u='crates';t='Crates by type of buyer';empty='No sales with buyer types in these dates yet.'}
+  if(w==='grade'){data=sum(sl,s=>named(s.grade,s.gradeOther),s=>num(s.crates));u='crates';t='Crates by egg grade';empty='No graded sales in these dates yet.'}
+  const feedEx=S.feed.filter(f=>f.action==='Bought feed'&&num(f.price)).map(f=>({date:f.date,category:'Feed',amount:num(f.bags)*num(f.price)}));const allEx=[...S.expenses,...feedEx];
+  if(w==='expCat'){data=sum(allEx.filter(inR),e=>named(e.category,e.categoryOther),e=>num(e.amount));t='Expenses by category';empty='No expenses in these dates yet.'}
+  if(w==='incSrc'){data=sum(S.income.filter(inR),i=>named(i.stream,i.streamOther),i=>num(i.amount));t='Other income by source';empty='No other income in these dates yet.'}
+  if(w==='money'){const e=sum(allEx.filter(inR),e=>named(e.category,e.categoryOther),e=>num(e.amount));const inc=sub.reduce((a,r)=>a+r.eggRev+r.otherInc,0),ex=e.reduce((a,x)=>a+x[1],0);
+    data=[...e,['Profit',Math.max(0,inc-ex)]];t='Where the income goes'+(ex?'':' (no expenses recorded yet)')}
+  if(w==='dowSold'||w==='dowCol'){const f=w==='dowSold'?'sold':'collected',a=DOW.map(()=>[0,0]);for(const r of sub)if(r.rec){a[dow(r.date)][0]+=r[f];a[dow(r.date)][1]++}
+    data=DOW.map((d,i)=>[d,a[i][1]?a[i][0]/a[i][1]:0]);u='crates';t=(f==='sold'?'Crates sold':'Crates collected')+', average per weekday'}
+  if(data.length>12){const rest=data.slice(11).reduce((a,x)=>a+x[1],0);data=[...data.slice(0,11),['All others',rest]]}
+  const total=data.reduce((a,x)=>a+x[1],0),isDow=w.startsWith('dow');
+  $('#bTitle').textContent=t;$('#bNote').textContent=total?(u==='naira'?'Total '+fNaira(total)+'. ':'')+'Same dates as the chart above.':empty;
+  mk('cB',{type:bType,data:{labels:data.map(x=>x[0]),datasets:[{label:t,data:data.map(x=>x[1]),backgroundColor:data.map((_,i)=>COL[i%COL.length]+(bType==='polarArea'?'cc':'')),borderColor:css('--card'),borderWidth:bType==='bar'?0:2,borderRadius:bType==='bar'?6:0,maxBarThickness:28,hoverOffset:8}]},
+    options:{cutout:bType==='doughnut'?'62%':undefined,indexAxis:bType==='bar'&&!isDow?'y':'x',plugins:{legend:{display:bType!=='bar',position:'right'},tooltip:{callbacks:{label:c=>` ${c.label}: ${fmtU(u,c.raw)}${total&&!isDow?' ('+(c.raw/total*100).toFixed(0)+'%)':''}`}}},
+      scales:bType==='bar'?{x:{grid:{display:false},ticks:{callback:function(v){return isDow?this.getLabelForValue(v):tick(u,v)}}},y:{grid:{display:false},ticks:{callback:function(v){return isDow?tick(u,v):this.getLabelForValue(v)}}}}:bType==='polarArea'?{r:{ticks:{display:false},grid:{color:css('--line')}}}:{}}});
+}
+const bindSeg=(sel,fn)=>$(sel).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(sel+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset)});
+bindSeg('#xBy',d=>{X.by=d.v;renderX()});bindSeg('#bType',d=>{bType=d.v;renderX()});
+bindSeg('#ovBy',d=>{OV.by=d.v;render()});
+$('#ovP').onchange=e=>{const v=e.target.value;$('#ovCustom').hidden=v!=='custom';if(v==='custom'&&!OVP.from){OVP.to=today();OVP.from=iso(addD(D(today()),-29));$('#ovFrom').value=OVP.from;$('#ovTo').value=OVP.to}
+  const len=v==='7'||v==='tw'||v==='lw'?7:v==='30'||v==='tm'||v==='lm'?30:999;OV.by=len<=31?'day':len<=120?'week':'week';if(v==='ty'||v==='all')OV.by='month';$$('#ovBy button').forEach(b=>b.classList.toggle('on',b.dataset.v===OV.by));render()};
+$('#ovFrom').onchange=e=>{OVP.from=e.target.value;render()};$('#ovTo').onchange=e=>{OVP.to=e.target.value;render()};bindSeg('#ovType',d=>{OV.type=d.v;render()});
+$('#ovRange').onchange=e=>{OV.range=e.target.value;render()};
+$('#xRT').onchange=e=>{X.rt=e.target.value;X.rv='';if(X.rt==='week')X.by='day';if(X.rt==='month'&&X.by==='month')X.by='week';if(X.rt==='year'&&X.by==='year')X.by='month';
+  $$('#xBy button').forEach(b=>b.classList.toggle('on',b.dataset.v===X.by));
+  if(X.rt==='custom'&&!X.from){const r=facts();X.from=r.length?iso(addD(D(r.at(-1).date),-30)):today();X.to=r.at(-1)?.date||today();$('#xFrom').value=X.from;$('#xTo').value=X.to}renderX()};
+$('#xRV').onchange=e=>{X.rv=e.target.value;renderX()};$('#xFrom').onchange=e=>{X.from=e.target.value;renderX()};$('#xTo').onchange=e=>{X.to=e.target.value;renderX()};
+$('#xType').onchange=e=>{X.type=e.target.value;renderX()};$('#xScale').onchange=e=>{X.scale=e.target.value;renderX()};$('#xCmp').onchange=e=>{X.cmp=e.target.value;renderX()};
+$('#bWhat').onchange=()=>renderX();
+
+/* ---------- growth ---------- */
+let gP='week',gM='sold';
+function renderGrowth(rows){
+  let list=group(rows,gP).reverse();if(gP==='day')list=list.slice(0,90);
+  if(!list.length){$('#gTab').innerHTML='<tr><td>No records yet.</td></tr>';return}
+  const u=M[gM].u,max=Math.max(1,...list.map(g=>Math.abs(g[gM]/g.days)));
+  const full=g=>gP==='day'?1:gP==='week'?7:gP==='year'?(+g.k%4?365:366):new Date(Date.UTC(+g.k.slice(0,4),+g.k.slice(5,7),0)).getUTCDate();
+  $('#gTab').innerHTML=`<thead><tr><th>Period</th><th class="n">Total</th>${gP==='day'?'':'<th class="n">Per day</th>'}<th class="n">Change</th><th style="width:26%">Compared</th></tr></thead><tbody>`+
+    list.map((g,i)=>{const p=list[i+1],c=p&&p[gM]?((g[gM]/g.days)/(p[gM]/p.days)-1)*100*(p[gM]<0?-1:1):null;
+      return `<tr><td>${esc(gP==='week'?'Week of '+dLabel(g.k)+' '+g.k.slice(0,4):gP==='month'?MON[+g.k.slice(5,7)-1]+' '+g.k.slice(0,4):gLabel(gP,g.k))}${g.days<full(g)?` <span class="tag">${g.days} days</span>`:''}</td><td class="n">${esc(fmtU(u,g[gM]))}</td>${gP==='day'?'':`<td class="n">${esc(fmtU(u,g[gM]/g.days))}</td>`}<td class="n">${c==null?'–':`<span class="chg ${c>=0?'up':'dn'}">${c>=0?'▲':'▼'} ${Math.abs(c).toFixed(1)}%</span>`}</td><td><div class="bar"><i style="width:${(Math.abs(g[gM]/g.days)/max*100).toFixed(1)}%;${g[gM]<0?'background:var(--ember)':''}"></i></div></td></tr>`}).join('')+'</tbody>'+
+    (gP==='year'&&list.length<2?`<caption class="note" style="caption-side:bottom;text-align:left;padding-top:10px">Year-on-year change appears once there is a second year of records.</caption>`:'');
+}
+
+/* ---------- customers ---------- */
+let cDays=90;
+function renderCustomers(rows){
+  const cut=cDays?iso(addD(D(today()),-cDays)):'0000',sales=S.sales.filter(s=>s.date>=cut),r2=rows.filter(r=>r.date>=cut);
+  const days=Math.max(1,r2.length),col=r2.reduce((a,r)=>a+r.collected,0),sold=r2.reduce((a,r)=>a+r.sold,0);
+  $('#demand').innerHTML=`<div class="kpis"><div class="kpi"><span class="l">Collected per week</span><span class="v">${fN(col/days*7)}</span><span class="note">crates</span></div><div class="kpi"><span class="l">Sold per week</span><span class="v">${fN(sold/days*7)}</span><span class="note">crates</span></div>
+   <div class="kpi"><span class="l">Left over per week</span><span class="v ${col-sold>0?'dn':'up'}">${fN((col-sold)/days*7)}</span><span class="note">${col>sold*1.05?'Producing more than is sold: find more buyers.':sold>col*1.02?'Buyers take more than is collected: room to grow.':'Supply and demand are close to balanced.'}</span></div></div>`;
+  const m=new Map();
+  for(const s of sales){const k=String(s.customer||'Unnamed').trim().toLowerCase();const c=m.get(k)||{name:String(s.customer||'Unnamed').trim(),crates:0,value:0,paid:0,buys:[]};
+    c.crates+=num(s.crates);c.value+=num(s.crates)*num(s.price);c.paid+=num(s.paid);c.buys.push(s.date);c.type=named(s.type,s.typeOther)||c.type;if(s.phone)c.phone=s.phone;m.set(k,c)}
+  const list=[...m.values()].sort((a,b)=>b.crates-a.crates);
+  if(!list.length){$('#custBody').innerHTML=`<div class="banner">No sales with customer names ${cDays?'in this period':'yet'}. The notebook only kept daily totals, so record each buyer on the Record page from now on. Within a few weeks this page will rank them.</div>`;return}
+  const tot=list.reduce((a,c)=>a+c.crates,0);let run=0;const t=today();
+  for(const c of list){run+=c.crates;c.share=c.crates/tot;c.tier=run-c.crates<tot*.8?'Key buyer':'Occasional';
+    const b=[...new Set(c.buys)].sort();c.n=b.length;c.last=b.at(-1);c.gap=b.length>1?(D(b.at(-1))-D(b[0]))/864e5/(b.length-1):null;
+    c.since=(D(t)-D(c.last))/864e5;c.slip=c.gap!=null&&c.since>Math.max(14,c.gap*2)}
+  const owed=list.reduce((a,c)=>a+Math.max(0,c.value-c.paid),0);
+  $('#custBody').innerHTML=`<div class="card scroll"><p class="note" style="margin-bottom:10px">${list.length} customers bought ${fN(tot)} crates. The top ${list.filter(c=>c.tier==='Key buyer').length} take 80% of volume.${owed>0?' Customers owe '+esc(fNaira(owed))+' in total.':''}</p>
+  <table class="stack"><thead><tr><th>Customer</th><th>Type</th><th class="n">Crates</th><th class="n">Share</th><th class="n">Purchases</th><th class="n">Avg / purchase</th><th>Last bought</th><th class="n">Owes</th><th>Status</th></tr></thead><tbody>`+
+  list.map(c=>`<tr><td><strong>${esc(c.name)}</strong>${c.phone?'<br><span class="note">'+esc(c.phone)+'</span>':''}</td><td>${esc(c.type||'')}</td><td class="n">${fN(c.crates)}</td><td class="n">${(c.share*100).toFixed(0)}%<div class="bar"><i style="width:${(c.share/list[0].share*100).toFixed(0)}%"></i></div></td><td class="n">${c.n}</td><td class="n">${fN(c.crates/c.n,1)}</td><td>${esc(dLabel(c.last))}</td><td class="n">${c.value-c.paid>0?esc(fNaira(c.value-c.paid)):''}</td><td><span class="tag ${c.slip?'s':c.tier==='Key buyer'?'k':''}">${c.slip?'Not bought in '+Math.round(c.since)+' days':esc(c.tier)}</span></td></tr>`).join('')+'</tbody></table></div>';
+}
+
+/* ---------- money ---------- */
+function renderMoney(rows){
+  const list=group(rows,'month').reverse();
+  $('#costBody').innerHTML=(S.expenses.length?'':'<div class="banner">No expenses recorded yet, so profit is egg sales only. Add feed purchases first: feed is usually the largest cost.</div>')+
+  `<div class="card scroll"><table class="stack"><thead><tr><th>Month</th><th class="n">Egg sales</th><th class="n">Other income</th><th class="n">Expenses</th><th class="n">Profit</th><th class="n">Feed cost / crate</th></tr></thead><tbody>`+
+  list.map(g=>`<tr><td>${esc(MON[+g.k.slice(5,7)-1]+' '+g.k.slice(0,4))}</td><td class="n">${fNaira(g.eggRev)}</td><td class="n">${g.otherInc?fNaira(g.otherInc):''}</td><td class="n">${g.expense?fNaira(g.expense):''}</td><td class="n ${g.profit<0?'dn':''}"><strong>${fNaira(g.profit)}</strong></td><td class="n">${g.feedCost&&g.collected?fNaira(g.feedCost/g.collected):''}</td></tr>`).join('')+'</tbody></table></div>'+
+  '<p class="note">For charts of income, costs and profit, open Charts and pick those figures.</p>';
+}
+
+/* ---------- forms (shared by Record and Edit) ---------- */
+const fe=(f,n)=>f.querySelector('[name="'+n+'"]');
+const OPT=(a,v)=>a.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
+const L={action:['Bought feed','Counted stock'],feedType:['Layer mash','Grower mash','Chick mash','Concentrate','Other'],type:['Retailer / market seller','Wholesaler','Hotel / restaurant','Bakery / food vendor','Household','Institution','Other'],grade:['Good','Cracked','Small / pullet','Other'],method:['Cash','Bank transfer','POS','Credit (owes)','Other'],
+  category:['Feed','Drugs & vaccines','Labour','Fuel & power','Water','Transport','Crates & packaging','Repairs & equipment','Birds','Other'],stream:['Manure','Spent layers (old birds)','Feed bags','Empty crates','Other']};
+const F={
+ days:[['date','Date','date',1,'Date'],['collected','Crates collected','int',0,'Eggs','crates'],['pcs','Loose eggs','int',0,'Eggs','eggs'],['cracked','Cracked eggs','int',0,'Eggs','eggs'],
+   ['sold','Crates sold','int','leave empty if each sale is recorded','Sales','crates'],
+   ['feed','Feed used','dec',0,'Feed and birds','bags'],['birds','Birds alive','int',0,'Feed and birds','birds'],['mortality','Birds died','int',0,'Feed and birds','birds'],
+   ['store','Crates counted','int','count once a week','Store count','crates'],['storePcs','Loose eggs counted','int',0,'Store count','eggs'],
+   ['notes','Remarks','text',0,'Sign off'],['by','Your name','text',1,'Sign off']],
+ sales:[['date','Date','date',1,'Date'],['customer','Customer','text',1,'Buyer'],['phone','Phone','tel',0,'Buyer'],['type','Type of buyer','sel',0,'Buyer'],['typeOther','What type?','other',0,'Buyer'],
+   ['crates','Crates','int',1,'Eggs','crates'],['price','Price per crate','money',1,'Eggs'],['grade','Egg grade','sel',0,'Eggs'],['gradeOther','What grade?','other',0,'Eggs'],
+   ['method','Payment','sel',0,'Payment'],['methodOther','What payment?','other',0,'Payment'],['paid','Amount paid','money','leave empty if paid in full','Payment'],
+   ['by','Your name','text',1,'Sign off']],
+ expenses:[['date','Date','date',1,'Date'],['category','Category','sel',0,'Expense'],['categoryOther','What was it for?','other',0,'Expense'],['amount','Amount','money',1,'Expense'],
+   ['bags','Bags bought','dec',0,'Feed','bags'],['bagPrice','Price per bag','money',0,'Feed'],['feedType','Type of feed','sel',0,'Feed'],['feedTypeOther','What feed?','other',0,'Feed'],
+   ['item','Item','text',0,'Details'],['qty','Quantity','text',0,'Details'],['payee','Paid to','text',0,'Details'],['by','Your name','text',1,'Sign off']],
+ income:[['date','Date','date',1,'Date'],['stream','Source','sel',0,'Income'],['streamOther','What was sold?','other',0,'Income'],['amount','Amount','money',1,'Income'],
+   ['qty','Quantity','text',0,'Details'],['buyer','Buyer','text',0,'Details'],['by','Your name','text',1,'Sign off']],
+ feed:[['date','Date','date',1,'Date'],['bags','Bags counted','dec',1,'Feed count','bags'],['remarks','Remarks','text',0,'Sign off'],['by','Your name','text',1,'Sign off']]};
+const MORE={feed:['More'],days:['Birds','Store count','Remarks'],sales:['Details'],expenses:['Details'],income:['Details']};
+const MORENOTE={feed:'supplier, remarks',days:'birds, store count, remarks',sales:'amount paid, egg grade, phone',expenses:'item, quantity, who was paid',income:'quantity, buyer'};
+const TITLE={days:'Daily count',sales:'Sale',expenses:'Expense',income:'Other income',feed:'Feed count'};
+let USER=null;const myName=()=>{try{return localStorage.getItem('bef_by')||USER?.displayName||''}catch(e){return USER?.displayName||''}};const saveName=n=>{try{if(n)localStorage.setItem('bef_by',n)}catch(e){}};
+function formHTML(kind,x,id){
+  const groups=[];for(const f of F[kind]){let g=groups.find(g=>g.n===f[4]);if(!g)groups.push(g={n:f[4],f:[]});g.f.push(f)}
+  const val=n=>x?.[n]??(n==='date'?today():n==='price'?PRICE:n==='by'?myName():'');
+  const PH={customer:'Name',phone:'Optional',by:'Name',item:'e.g. vaccine',qty:'e.g. 10 bags',payee:'Name',buyer:'Name'};
+  const row=([n,l,t,req,g,unit])=>{const v=val(n),r=req===1?' required':'',hint=typeof req==='string'||n==='sold'?`<small class="hint">${esc(typeof req==='string'?req:'')}</small>`:'';
+    if(t==='sel'){const cur=x?.[n]||L[n][0];return `<div class="row col"><span class="rl">${esc(l)}</span><div class="pills" role="radiogroup" aria-label="${esc(l)}">${L[n].map(o=>`<label class="pill"><input type="radio" name="${n}" value="${esc(o)}"${o===cur?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div></div>`}
+    if(t==='other')return `<label class="row" data-other-of="${n.replace('Other','')}"><span class="rl">${esc(l)}</span><span class="rv"><input type="text" name="${n}" maxlength="60" placeholder="Type it here" value="${esc(x?.[n]??'')}"></span></label>`;
+    if(['int','dec','money'].includes(t)){const st=t==='dec'?'0.5':t==='money'?'50':'1';
+      return `<label class="row"><span class="rl">${esc(l)}${hint}</span><span class="rv">${t==='money'?'<i class="pre">₦</i>':''}<input type="number" name="${n}" min="0" step="${st}" inputmode="${t==='dec'?'decimal':'numeric'}" placeholder="0"${r} value="${esc(v)}">${unit?`<i>${esc(unit)}</i>`:''}</span></label>`}
+    if(n==='notes'||n==='remarks')return `<label class="row col"><span class="rl">${esc(l)}</span><input type="text" name="${n}" maxlength="300" placeholder="Anything worth noting" value="${esc(v)}"></label>`;
+    return `<label class="row"><span class="rl">${esc(l)}</span><span class="rv"><input type="${t==='tel'?'tel':'text'}" name="${n}"${r} value="${esc(v)}" placeholder="${esc(PH[n]||'')}"${n==='customer'?' list="custList" autocomplete="off"':n==='by'?' autocomplete="name"':''} maxlength="100"></span></label>`};
+  const dateF=F[kind].find(f=>f[2]==='date'),dv=val('date');
+  return `<form id="${id}" data-kind="${kind}" class="rf"><div class="fdate"><button type="button" class="pillb" data-day="0">Today</button><button type="button" class="pillb" data-day="-1">Yesterday</button><input type="date" name="date" required value="${esc(dv)}" aria-label="Date"></div>`+
+    `<div class="fgrid">${groups.filter(g=>g.n!=='Date').map(g=>`<section class="fgrp" data-g="${esc(g.n)}"><h4>${esc(g.n)}</h4><div class="rows">${g.f.map(row).join('')}</div></section>`).join('')}</div><div data-acts></div></form>`;
+}
+function wireOther(f){
+  for(const lab of f.querySelectorAll('[data-other-of]')){const n=lab.dataset.otherOf,inp=lab.querySelector('input');
+    const upd=()=>{const on=f.querySelector(`input[name="${n}"]:checked`)?.value==='Other';lab.hidden=!on;inp.required=on};
+    f.querySelectorAll(`input[name="${n}"]`).forEach(r=>r.addEventListener('change',upd));upd()}
+  const di=fe(f,'date'),marks=()=>f.querySelectorAll('[data-day]').forEach(b=>b.classList.toggle('on',iso(addD(D(today()),+b.dataset.day))===di.value));
+  f.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){di.value=iso(addD(D(today()),+b.dataset.day));di.dispatchEvent(new Event('change',{bubbles:true}))}
+    const s=e.target.closest('[data-st]');if(s){const i=s.parentElement.querySelector('input'),st=Number(i.step)||1;i.value=Math.max(0,num(i.value)+st*Number(s.dataset.st));i.dispatchEvent(new Event('input',{bubbles:true}))}});
+  di.addEventListener('change',marks);marks();
+  if(di.readOnly)f.querySelectorAll('[data-day]').forEach(b=>b.hidden=true);
+  if(f.dataset.kind==='expenses'){const fg=f.querySelector('[data-g="Feed"]'),fo=f.querySelector('[data-other-of=feedType]');
+    const u=()=>{const feed=f.querySelector('input[name=category]:checked')?.value==='Feed';fg.hidden=!feed;fo.hidden=!feed||f.querySelector('input[name=feedType]:checked')?.value!=='Other';fe(f,'bags').required=feed};
+    f.querySelectorAll('input[name=category],input[name=feedType]').forEach(r=>r.addEventListener('change',u));u();
+    const calc=()=>{const b=num(fe(f,'bags').value),p=num(fe(f,'bagPrice').value);if(b&&p){fe(f,'amount').value=b*p}};fe(f,'bags').addEventListener('input',calc);fe(f,'bagPrice').addEventListener('input',calc)}
+}
+function readForm(f){const kind=f.dataset.kind,o={};
+  for(const [n,,t] of F[kind]){let v;
+    if(t==='sel')v=f.querySelector(`input[name="${n}"]:checked`)?.value||'';else{const el=fe(f,n);if(!el)continue;v=el.value.trim()}
+    if(v==='')continue;
+    if(t==='other'&&f.querySelector(`input[name="${n.replace('Other','')}"]:checked`)?.value!=='Other')continue;
+    o[n]=['int','dec','money'].includes(t)?Number(v):v}
+  if(kind==='sales'&&o.paid==null)o.paid=o.method==='Credit (owes)'?0:num(o.crates)*num(o.price);
+  if(kind==='expenses'&&o.category!=='Feed'){delete o.bags;delete o.bagPrice;delete o.feedType;delete o.feedTypeOther}
+  if(kind==='feed')o.action='Counted stock';
+  return o}
+function summary(kind,f){const o=readForm(f);
+  if(kind==='days'){const c=S.sales.filter(s=>s.date===o.date).reduce((a,s)=>a+num(s.crates),0),sold=c||num(o.sold);
+    return `<b>${fN(num(o.collected))}</b> crates${o.pcs?' + '+fN(o.pcs)+' eggs':''} collected · <b>${fN(sold)}</b> sold${sold&&!c?' · '+fNaira(sold*(num(S.days.get(o.date)?.price)||PRICE)):''}`}
+  if(kind==='sales')return o.crates?`<b>${fN(o.crates)}</b> crates × ${fNaira(num(o.price))} = <b>${fNaira(o.crates*num(o.price))}</b>${o.method==='Credit (owes)'?' on credit':''}`:'Enter the crates sold';
+  if(kind==='expenses')return o.amount?(o.category==='Feed'&&o.bags?`<b>${fN(o.bags,1)}</b> bags of ${esc(named(o.feedType,o.feedTypeOther))}${o.bagPrice?' × '+fNaira(o.bagPrice):''} = `:'')+`<b>${fNaira(o.amount)}</b>${o.category==='Feed'&&o.bags?'':' for '+esc(named(o.category,o.categoryOther))}`:'Enter the amount';
+  if(kind==='feed')return o.bags?`<b>${fN(o.bags,1)}</b> bags counted in store`:'Enter the bags counted';
+  return o.amount?`<b>${fNaira(o.amount)}</b> from ${esc(named(o.stream,o.streamOther))}`:'Enter the amount'}
+function say(el,t,bad){el.textContent=t;el.style.color=bad?'var(--red)':'var(--grn)'}
+async function guard(fn,el){if(!db){say(el,'Not connected. Sign in to save.',1);return}if(!S.canWrite){say(el,'You can view these records but not change them.',1);return}
+  try{await fn()}catch(e){say(el,e&&e.code==='permission-denied'?'Not allowed. Only an admin can delete records.':e&&e.code==='invalid_argument'?'Not allowed: you may only view these records.':e&&e.code==='quota_exceeded'?'Storage is full.':'Could not save. Check the connection and try again.',1)}}
+const stamp=o=>{o.savedAt=new Date().toISOString();if(USER?.email)o.savedBy=USER.email;return o};
+function logAct(what,by){if(!db)return;try{db.collection('log').add({at:new Date().toISOString(),by:by||myName()||USER?.email||'',what:String(what).slice(0,200)}).catch(()=>{})}catch(e){}}
+const when=t=>{const d=new Date(t);return isNaN(d)?'':d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const describe=(kind,o)=>kind==='feed'?o.bags+' bags of feed counted':kind==='expenses'&&o.category==='Feed'&&o.bags?o.bags+' bags of feed, '+fNaira(o.amount):kind==='days'?'daily count for '+dLabel(o.date):kind==='sales'?o.crates+' crates to '+o.customer:kind==='expenses'?fNaira(o.amount)+' for '+named(o.category,o.categoryOther):fNaira(o.amount)+' from '+named(o.stream,o.streamOther);
+
+/* Record page */
+let recKind='days';
+const RNOTE_UNUSED={days:'One entry per day. Choosing a date that already has an entry loads it so you can correct it.',sales:'Record each buyer separately. This is how the Customers page learns who buys the most.',expenses:'Every cost, especially feed, so profit is real.',income:'Manure, old birds, feed bags, empty crates or anything else sold.'};
+function showRecord(){
+  $('#recForm').innerHTML=formHTML(recKind,null,'fRec');const f=$('#fRec');wireOther(f);
+  f.querySelector('[data-acts]').innerHTML=`<div class="msg" style="margin:0"></div><div class="savebar"><div class="sum" id="recSum"></div><button class="btn" type="submit">Save ${esc(TITLE[recKind].toLowerCase())}</button></div>`;
+  const upd=()=>{$('#recSum').innerHTML=summary(recKind,f)};f.addEventListener('input',upd);f.addEventListener('change',upd);
+  if(recKind==='days'){fe(f,'date').addEventListener('change',()=>{loadDay(f);upd()});loadDay(f)}upd();
+  f.addEventListener('submit',e=>{e.preventDefault();const m=f.querySelector('.msg');guard(async()=>{const o=readForm(f);saveName(o.by);
+    stamp(o);const had=recKind==='days'&&S.days.has(o.date);if(recKind==='days')await db.doc('days/'+o.date).set(o);else await db.collection(recKind).add(o);logAct((had?'Updated ':'Recorded ')+describe(recKind,o),o.by);
+    say(m,'Saved '+describe(recKind,o)+'.');if(recKind!=='days')for(const n of ['customer','crates','paid','phone','amount','item','qty'])if(fe(f,n))fe(f,n).value='';upd()},m)});
+}
+function loadDay(f){const d=fe(f,'date').value,x=S.days.get(d);for(const [n] of F.days)if(n!=='date')fe(f,n).value=x&&x[n]!=null?x[n]:(n==='by'?myName():'');
+  if(!x){const prev=[...S.days.values()].filter(v=>v.date<d&&v.birds).sort((a,b)=>a.date<b.date?1:-1)[0];if(prev)fe(f,'birds').value=prev.birds}
+  const c=S.sales.filter(s=>s.date===d).reduce((a,s)=>a+num(s.crates),0);const lab=fe(f,'sold').closest('label').querySelector('.hint');if(lab)lab.textContent=c?c+' crates come from sales recorded that day':'leave empty if each sale is recorded'}
+bindSeg('#recSeg',d=>{recKind=d.f;showRecord()});
+
+/* Edit pop-up */
+let editing=null;
+function openEdit(kind,id){
+  const x=kind==='days'?S.days.get(id):S[kind].find(r=>r.id===id);if(!x)return;editing={kind,id};
+  $('#mTitle').textContent='Edit '+TITLE[kind].toLowerCase();$('#mNote').textContent=kind==='days'?DOW[dow(x.date)]+' '+dLabel(x.date)+' '+x.date.slice(0,4):'';
+  $('#mForm').innerHTML=formHTML(kind,x,'fEdit');const f=$('#fEdit');if(kind==='days')fe(f,'date').readOnly=true;wireOther(f);
+  f.querySelector('[data-acts]').innerHTML=`<div class="acts"><button type="button" class="btn del" data-a="del">Delete</button><span style="display:flex;gap:8px"><button type="button" class="btn sec" data-a="close">Cancel</button><button class="btn" type="submit">Save changes</button></span></div><div class="msg"></div>`;
+  f.addEventListener('submit',e=>{e.preventDefault();const m=f.querySelector('.msg');guard(async()=>{const o=readForm(f);saveName(o.by);if(kind==='feed'&&x.action==='Bought feed'){o.action=x.action;if(x.price)o.price=x.price}
+    stamp(o);await db.doc(kind+'/'+(kind==='days'?o.date:id)).set(o);logAct('Edited '+describe(kind,o),o.by);closeEdit()},m)});
+  f.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='close')closeEdit();
+    if(a==='del'){const b=e.target.closest('button');if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete'}},3000);return}
+      guard(async()=>{await db.doc(kind+'/'+id).delete();logAct('Deleted '+describe(kind,x),myName());closeEdit()},f.querySelector('.msg'))}});
+  $('#modal').hidden=false;setTimeout(()=>f.querySelector('input:not([readonly]),select')?.focus(),30);
+}
+function closeEdit(){$('#modal').hidden=true;editing=null}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeEdit()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeEdit()});
+
+/* ---------- history ---------- */
+let hView='days';
+const acts=(k,id)=>`<span style="white-space:nowrap"><button class="rowbtn" data-view="${esc(k)}" data-id="${esc(id)}">See more</button><button class="rowbtn" data-edit="${esc(k)}" data-id="${esc(id)}">Edit</button></span>`;
+const dd=s=>DOW[dow(s)]+' '+dLabel(s)+' '+s.slice(0,4);
+function renderHistory(){
+  let h='';const desc=(a,b)=>a.date<b.date?1:-1;
+  if(hView==='days'){const ds=[...S.days.values()].sort(desc).slice(0,250);
+    h=`<table class="stack"><thead><tr><th>Date</th><th class="n">Collected</th><th class="n">Loose eggs</th><th class="n">Sold</th><th></th></tr></thead><tbody>`+ds.map(d=>`<tr><td>${esc(dd(d.date))}</td><td class="n">${esc(d.collected??'–')}</td><td class="n">${esc(d.pcs??'–')}</td><td class="n">${esc(d.sold??(S.sales.some(x=>x.date===d.date)?'by sale':'–'))}</td><td class="n">${acts('days',d.date)}</td></tr>`).join('')+'</tbody></table>'}
+  if(hView==='sales'){const ss=[...S.sales].sort(desc).slice(0,300);
+    h=ss.length?`<table class="stack"><thead><tr><th>Date</th><th>Customer</th><th class="n">Crates</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+ss.map(x=>`<tr><td>${esc(dd(x.date))}</td><td>${esc(x.customer)}</td><td class="n">${num(x.crates)}</td><td class="n">${fNaira(num(x.crates)*num(x.price))}</td><td class="n">${acts('sales',x.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No sales recorded yet.</p>'}
+  if(hView==='expenses'){const es=[...S.expenses].sort(desc);
+    h=es.length?`<table class="stack"><thead><tr><th>Date</th><th>Category</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+es.map(e=>`<tr><td>${esc(dd(e.date))}</td><td>${esc(named(e.category,e.categoryOther))}</td><td class="n">${fNaira(num(e.amount))}</td><td class="n">${acts('expenses',e.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No expenses recorded yet.</p>'}
+  if(hView==='feed'){const fs=[...S.feed].sort(desc);
+    h=fs.length?`<table class="stack"><thead><tr><th>Date</th><th class="n">Bags</th><th>Recorded by</th><th></th></tr></thead><tbody>`+fs.map(f=>`<tr><td>${esc(dd(f.date))}${f.action==='Bought feed'?' <span class="tag">bought</span>':''}</td><td class="n">${fN(num(f.bags),1)}</td><td>${esc(f.by||'')}</td><td class="n">${acts('feed',f.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No feed counts yet. Count the bags on Inventory → Feed.</p>'}
+  if(hView==='income'){const is=[...S.income].sort(desc);
+    h=is.length?`<table class="stack"><thead><tr><th>Date</th><th>Source</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+is.map(e=>`<tr><td>${esc(dd(e.date))}</td><td>${esc(named(e.stream,e.streamOther))}</td><td class="n">${fNaira(num(e.amount))}</td><td class="n">${acts('income',e.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No other income recorded yet.</p>'}
+  $('#histBody').innerHTML=h;
+}
+function openView(kind,id){
+  const x=kind==='days'?S.days.get(id):S[kind].find(r=>r.id===id);if(!x)return;
+  const cell=(l,v)=>v==null||v===''?'':`<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`;let h='';
+  if(kind==='days'){const r=facts().find(r=>r.date===id),iv=r?.inv,sl=S.sales.filter(s=>s.date===id),ex=S.expenses.filter(e=>e.date===id),ic=S.income.filter(i=>i.date===id);
+    h=`<div class="mini"><h4>Eggs</h4><dl class="dl2">${cell('Crates collected',x.collected)}${cell('Loose eggs',x.pcs)}${cell('Eggs in total',x.collected!=null?fN(num(x.collected)*EGG+num(x.pcs)):'')}${cell('Cracked eggs',x.cracked!=null?fN(x.cracked)+' eggs':'')}</dl></div>
+      <div class="mini"><h4>Sales</h4><dl class="dl2">${cell('Crates sold',r?.sold)}${cell('Egg sales',fNaira(r?.eggRev))}${cell('Customers',sl.length?sl.length:'')}</dl></div>
+      <div class="mini"><h4>Store</h4><dl class="dl2">${cell('Start of day',stockTxt(iv?.open))}${cell('Expected end of day',stockTxt(iv?.expected))}${cell('Counted',iv?.count!=null?stockTxt(iv.count):'Not counted')}${iv?.diff!=null?cell('Difference',(iv.diff>0?'+':'')+stockTxt(iv.diff)):''}${cell('Oldest eggs',iv?.oldest!=null?Math.round(iv.oldest)+' days':'')}</dl></div>
+      <div class="mini"><h4>Birds and feed</h4><dl class="dl2">${cell('Birds alive',x.birds)}${cell('Birds died',x.mortality)}${cell('Feed used',x.feed!=null?x.feed+' bags':'')}${cell('Feed per bird',x.feed&&x.birds?fN(x.feed*S.fset.bagKg*1000/x.birds)+' g':'')}${cell('Lay rate',x.birds&&x.collected?((num(x.collected)*EGG+num(x.pcs))/x.birds*100).toFixed(1)+'%':'')}</dl></div>
+      ${x.notes?`<div class="mini"><h4>Remarks</h4><p style="margin:0">${esc(x.notes)}</p></div>`:''}<div class="mini"><h4>Signature</h4><p style="margin:0">${x.by?'Recorded by <strong>'+esc(x.by)+'</strong>':'No name recorded'}${x.savedAt?' · '+esc(when(x.savedAt)):''}</p></div>
+      ${sl.length?`<div class="mini"><h4>Sales that day</h4><table>${sl.map(s=>`<tr><td>${esc(s.customer)}</td><td class="n">${num(s.crates)} crates</td><td class="n">${fNaira(num(s.crates)*num(s.price))}</td></tr>`).join('')}</table></div>`:''}
+      ${ex.length?`<div class="mini"><h4>Expenses that day</h4><table>${ex.map(e=>`<tr><td>${esc(named(e.category,e.categoryOther))}</td><td class="n">${fNaira(num(e.amount))}</td></tr>`).join('')}</table></div>`:''}
+      ${ic.length?`<div class="mini"><h4>Other income that day</h4><table>${ic.map(i=>`<tr><td>${esc(named(i.stream,i.streamOther))}</td><td class="n">${fNaira(num(i.amount))}</td></tr>`).join('')}</table></div>`:''}`;
+    $('#mTitle').textContent=dd(id);$('#mNote').textContent=iv?.count==null?'Store figures are expected values; no count that day.':''}
+  else{const lab=Object.fromEntries(F[kind].map(f=>[f[0],f[1]]));
+    const extra=kind==='sales'?cell('Amount',fNaira(num(x.crates)*num(x.price)))+cell('Still owed',num(x.crates)*num(x.price)-num(x.paid)>0?fNaira(num(x.crates)*num(x.price)-num(x.paid)):'Nothing'):'';
+    h=`<dl class="dl2">${F[kind].filter(f=>f[2]!=='other'&&f[0]!=='date'&&f[0]!=='by'&&f[0]!=='remarks').map(([n,,t])=>cell(lab[n],x[n]==null||x[n]===''?null:t==='money'?fNaira(num(x[n])):t==='sel'?named(x[n],x[n+'Other']):x[n])).join('')}${extra}</dl>`;
+    if(x.remarks)h+=`<div class="mini"><h4>Remarks</h4><p style="margin:0">${esc(x.remarks)}</p></div>`;h+=`<div class="mini"><h4>Signature</h4><p style="margin:0">${x.by?'Recorded by <strong>'+esc(x.by)+'</strong>':'No name recorded'}${x.savedAt?' · '+esc(when(x.savedAt)):''}</p></div>`;
+    $('#mTitle').textContent=TITLE[kind]+', '+dd(x.date);$('#mNote').textContent=''}
+  h=h.replace(/<div class="mini"><h4>[^<]*<\/h4><dl class="dl2"><\/dl><\/div>/g,'');
+  $('#mForm').innerHTML=h+`<div class="acts"><span></span><span style="display:flex;gap:8px"><button type="button" class="btn sec" id="vClose">Close</button><button type="button" class="btn" id="vEdit">Edit</button></span></div>`;
+  $('#vClose').onclick=closeEdit;$('#vEdit').onclick=()=>openEdit(kind,id);$('#modal').hidden=false;setTimeout(()=>$('#vEdit')?.focus(),30);
+}
+$('#histBody').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)openEdit(b.dataset.edit,b.dataset.id);const v=e.target.closest('[data-view]');if(v)openView(v.dataset.view,v.dataset.id)});
+bindSeg('#hSeg',d=>{hView=d.h;renderHistory()});
+
+
+/* ---------- inventory ---------- */
+const sc=e=>{if(e==null)return'–';const neg=e<0,a=Math.round(Math.abs(e)),c=Math.floor(a/EGG),p=a%EGG;return (neg?'−':'')+fN(c)+(p?' +'+p:'')};
+function renderInventory(rows){
+  if(!rows.length){$('#invKpis').innerHTML='';return}
+  const cur=rows.at(-1),iv=cur.inv,lc=[...rows].reverse().find(r=>r.inv.count!=null);
+  const wk=iso(monday(D(cur.date))),tw=rows.filter(r=>r.date>=wk),l14=rows.slice(-14);
+  const pace=l14.reduce((a,r)=>a+r.sold,0)/Math.max(1,l14.length);
+  $('#invBanner').innerHTML=lc?'':'<div class="banner">The store has never been counted, so these are estimates that started from zero on the first record. Count the store once (below) to set the real figure.</div>';
+  const k=[{l:'In store now',v:stockTxt(iv.close),n:lc?(lc.date===cur.date?'Counted '+dLabel(lc.date):'Expected. Last counted '+dLabel(lc.date)):'Estimate, never counted'},
+    {l:'Collected this week',v:fN(tw.reduce((a,r)=>a+r.collected,0))+' crates',n:'Since Monday '+dLabel(wk)},
+    {l:'Sold this week',v:fN(tw.reduce((a,r)=>a+r.sold,0))+' crates',n:'Since Monday '+dLabel(wk)},
+    {l:'Days of stock left',v:pace?fN(iv.close/EGG/pace,1)+' days':'–',n:'At the last 14 days’ pace of '+fN(pace,1)+' crates a day'},
+    {l:'Oldest eggs in store',v:iv.oldest!=null?Math.round(iv.oldest)+' days':'–',n:iv.old>0?sc(iv.old)+' crates are over 3 weeks old: sell these first':'Oldest-first estimate'}];
+  if(lc)k.push({l:'Last count difference',v:(lc.inv.diff>0?'+':'')+stockTxt(lc.inv.diff),n:lc.inv.diff<0?'Fewer than expected on '+dLabel(lc.date):lc.inv.diff>0?'More than expected on '+dLabel(lc.date):'Matched on '+dLabel(lc.date)});
+  $('#invKpis').innerHTML=k.map(x=>`<div class="kpi"><span class="l">${esc(x.l)}</span><span class="v">${esc(x.v)}</span><span class="note">${esc(x.n)}</span></div>`).join('');
+  const rg=$('#invRange').value,sub=rg==='all'?rows:rows.slice(-(+rg));
+  mk('cInv',{type:'bar',data:{labels:sub.map(r=>dLabel(r.date)),datasets:[
+    {type:'line',label:'In store (end of day)',data:sub.map(r=>r.inv.close/EGG),borderColor:'#00aeef',backgroundColor:grad('#00aeef'),fill:true,tension:.3,borderWidth:2.5,pointRadius:sub.map(r=>r.inv.count!=null?6:0),pointBackgroundColor:'#f26b21',order:0},
+    {label:'Collected',data:sub.map(r=>r.collected),backgroundColor:'#7a869155',borderRadius:4,maxBarThickness:10,order:1},
+    {label:'Sold',data:sub.map(r=>r.sold),backgroundColor:'#f26b2188',borderRadius:4,maxBarThickness:10,order:1}]},
+    options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.datasetIndex?fN(c.raw)+' crates':stockTxt(c.raw*EGG)}`,afterBody:it=>{const r=sub[it[0].dataIndex];return r.inv.count!=null?'Counted that day'+(r.inv.diff?` (${r.inv.diff>0?'+':''}${sc(r.inv.diff)} vs expected)`:''):''}}}},
+      scales:{x:xAxis(false),...axesFor(['crates'],false)}}});
+  const n=+$('#invRows').value,lr=rows.slice(-n).reverse();
+  $('#invTab').innerHTML=`<thead><tr><th>Date</th><th class="n">Start</th><th class="n">+ Collected</th><th class="n">− Sold</th><th class="n">− Cracked</th><th class="n">Expected</th><th class="n">Counted</th><th class="n">Difference</th></tr></thead><tbody>`+
+    lr.map(r=>{const v=r.inv;return `<tr><td>${esc(dd(r.date))}</td><td class="n">${sc(v.open)}</td><td class="n">${v.inE?sc(v.inE):''}</td><td class="n">${v.outE?sc(v.outE):''}</td><td class="n">${v.lostE?sc(v.lostE):''}</td><td class="n"><strong>${sc(v.expected)}</strong></td><td class="n">${v.count!=null?sc(v.count):''}</td><td class="n ${v.diff<0?'dn':v.diff>0?'up':''}">${v.diff!=null?(v.diff>0?'+':'')+sc(v.diff):''}</td></tr>`}).join('')+'</tbody>'+
+    '<caption class="note" style="caption-side:bottom;text-align:left;padding-top:10px">Figures are crates, with any loose eggs after the +.</caption>';
+}
+$('#invRange').onchange=()=>render();$('#invRows').onchange=()=>render();
+$('#fCount').date.value=today();
+$('#fCount').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg');guard(async()=>{
+  const d=f.date.value,x={...(S.days.get(d)||{}),date:d,store:Number(f.store.value)};const p=f.storePcs.value.trim();if(p!=='')x.storePcs=Number(p);else delete x.storePcs;
+  x.by=myName()||x.by||'';stamp(x);await db.doc('days/'+d).set(x);logAct('Counted the egg store: '+stockTxt(x.store*EGG+num(x.storePcs))+' on '+dLabel(d),x.by);say(m,'Saved: '+stockTxt(x.store*EGG+num(x.storePcs))+' counted on '+dLabel(d)+'.');f.store.value='';f.storePcs.value=''},m)});
+
+
+/* ---------- feed inventory ---------- */
+let invView='eggs';
+bindSeg('#invSeg',d=>{invView=d.v;$('#invEggs').hidden=invView!=='eggs';$('#invFeed').hidden=invView!=='feed';
+  $('#invSub').textContent=invView==='eggs'?'Crates in the store: what came in, what went out, and what should be there now.':'Bags of feed: what was bought, what was used, what is left and when to reorder.';render()});
+function feedLedger(){
+  const used=new Map(),ev=new Map();
+  for(const d of S.days.values())if(d.feed!=null&&d.feed!=='')used.set(d.date,num(d.feed));
+  for(const e of S.expenses)if(e.category==='Feed'&&num(e.bags)){const a=ev.get(e.date)||{buy:0,cost:0,count:null};a.buy+=num(e.bags);a.cost+=num(e.amount);ev.set(e.date,a)}
+  for(const f of S.feed){const a=ev.get(f.date)||{buy:0,cost:0,count:null};if(f.action==='Bought feed'){a.buy+=num(f.bags);a.cost+=num(f.bags)*num(f.price)}else a.count=num(f.bags);ev.set(f.date,a)}
+  const dates=[...used.keys(),...ev.keys()].sort();if(!dates.length)return[];
+  const end=[dates.at(-1),today()].sort().at(-1);let d=D(dates[0]),bal=0;const out=[];
+  while(iso(d)<=end){const k=iso(d),e=ev.get(k)||{buy:0,cost:0,count:null},u=used.get(k)??null,open=bal;
+    bal+=e.buy-(u||0);const expected=bal;let diff=null;if(e.count!=null){diff=e.count-bal;bal=e.count}
+    out.push({date:k,open,buy:e.buy,cost:e.cost,used:u,expected,count:e.count,diff,close:bal});d=addD(d,1)}
+  return out}
+function renderFeed(){
+  showFeedCount();
+  const L2=feedLedger(),F2=$('#fFeedSet');
+  if(document.activeElement?.form!==F2){F2.reorderDays.value=S.fset.reorderDays;F2.bagKg.value=S.fset.bagKg}
+  if(!L2.length){$('#fdBanner').innerHTML='<div class="banner">No feed records yet. Count the bags in the store with the form below. Then record feed bought as an Expense, and bags used in each Daily count.</div>';$('#fdKpis').innerHTML='';$('#fdTab').innerHTML='';charts.cFeed?.destroy();return}
+  const cur=L2.at(-1),counted=L2.some(r=>r.count!=null),last14=L2.slice(-14).filter(r=>r.used!=null);
+  const pace=last14.length?last14.reduce((a,r)=>a+r.used,0)/last14.length:0;
+  const left=pace?cur.close/pace:null,orderIn=left!=null?left-S.fset.reorderDays:null;
+  const reorderDate=orderIn!=null?iso(addD(D(today()),Math.max(0,Math.floor(orderIn)))):null;
+  const buys=[...S.expenses.filter(e=>e.category==='Feed'&&num(e.bags)&&num(e.amount)).map(e=>({date:e.date,bags:e.bags,price:num(e.bagPrice)||num(e.amount)/num(e.bags),supplier:e.payee})),...S.feed.filter(f=>f.action==='Bought feed'&&num(f.price))].sort((a,b)=>a.date<b.date?1:-1),lastBuy=buys[0];
+  const recent=[...S.days.values()].filter(d=>d.date>=iso(addD(D(today()),-30))&&d.feed!=null&&d.feed!==''&&d.collected!=null).sort((a,b)=>a.date<b.date?1:-1).slice(0,14);
+  const birds=[...S.days.values()].filter(d=>d.birds).sort((a,b)=>a.date<b.date?1:-1)[0]?.birds;
+  const crates=recent.reduce((a,d)=>a+num(d.collected),0),bagsUsed=recent.reduce((a,d)=>a+num(d.feed),0);
+  const status=left==null?['nt','No usage recorded yet']:orderIn<=0?['dn','Order now']:orderIn<=3?['dn','Order soon']:['up','Stock is fine'];
+  $('#fdBanner').innerHTML=counted?'':'<div class="banner">The feed has never been counted, so the stock is an estimate starting from zero. Count the bags in the store and save it below.</div>';
+  const k=[{l:'Feed in stock now',v:fN(cur.close,1)+' bags',n:counted?'Expected from the last count':'Estimate',c:status},
+    {l:'Used per day',v:pace?fN(pace,1)+' bags':'–',n:last14.length?'Average of the last '+last14.length+' days recorded':'Record feed used in the Daily count'},
+    {l:'Feed will last',v:left!=null?fN(Math.max(0,left),1)+' days':'–',n:left!=null?'At the current rate of use':''},
+    {l:'Reorder by',v:reorderDate?(orderIn<=0?'Now':DOW[dow(reorderDate)]+' '+dLabel(reorderDate)):'–',n:'Keeps '+S.fset.reorderDays+' days of feed in hand'},
+    {l:'Feed per bird a day',v:pace&&birds?fN(pace*S.fset.bagKg*1000/birds)+' g':'–',n:birds?fN(birds)+' birds; layers usually eat 110–125 g':'Record birds alive in the Daily count'},
+    {l:'Feed per crate collected',v:bagsUsed&&crates?fN(bagsUsed/crates,2)+' bags':'–',n:lastBuy&&bagsUsed&&crates?'About '+fNaira(bagsUsed/crates*num(lastBuy.price))+' of feed per crate':'Days with both recorded'},
+    {l:'Price per bag (last bought)',v:lastBuy?fNaira(num(lastBuy.price)):'–',n:lastBuy?fN(num(lastBuy.bags),1)+' bags on '+dLabel(lastBuy.date)+(lastBuy.supplier?' from '+lastBuy.supplier:''):'No purchases recorded'}];
+  $('#fdKpis').innerHTML=k.map(x=>`<div class="kpi"><span class="l">${esc(x.l)}</span><span class="v">${esc(x.v)}</span>${x.c?`<span><span class="chg ${x.c[0]}">${esc(x.c[1])}</span></span>`:''}<span class="note">${esc(x.n)}</span></div>`).join('');
+  const rg=$('#fdRange').value,sub=rg==='all'?L2:L2.slice(-(+rg)),lvl=pace*S.fset.reorderDays;
+  mk('cFeed',{type:'bar',data:{labels:sub.map(r=>dLabel(r.date)),datasets:[
+    {type:'line',label:'Bags in stock',data:sub.map(r=>r.close),borderColor:'#22a06b',backgroundColor:grad('#22a06b'),fill:true,tension:.3,borderWidth:2.5,pointRadius:sub.map(r=>r.count!=null?6:0),pointBackgroundColor:'#f26b21',order:0},
+    ...(lvl?[{type:'line',label:'Reorder level',data:sub.map(()=>lvl),borderColor:'#f26b21',borderDash:[6,5],borderWidth:1.5,pointRadius:0,fill:false,order:0}]:[]),
+    {label:'Used',data:sub.map(r=>r.used),backgroundColor:'#7a869166',borderRadius:4,maxBarThickness:10,order:1},
+    {label:'Bought',data:sub.map(r=>r.buy||null),backgroundColor:'#00aeef',borderRadius:4,maxBarThickness:10,order:1}]},
+    options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>c.raw==null?null:` ${c.dataset.label}: ${fN(c.raw,1)} bags`}}},scales:{x:xAxis(false),...axesFor(['bags'],false)}}});
+  const n=+$('#fdRows').value,lr=L2.slice(-n).reverse();
+  $('#fdTab').innerHTML=`<thead><tr><th>Date</th><th class="n">Start</th><th class="n">+ Bought</th><th class="n">− Used</th><th class="n">Expected</th><th class="n">Counted</th><th class="n">Difference</th></tr></thead><tbody>`+
+    lr.map(r=>`<tr><td>${esc(dd(r.date))}</td><td class="n">${fN(r.open,1)}</td><td class="n">${r.buy?fN(r.buy,1):''}</td><td class="n">${r.used!=null?fN(r.used,1):''}</td><td class="n"><strong>${fN(r.expected,1)}</strong></td><td class="n">${r.count!=null?fN(r.count,1):''}</td><td class="n ${r.diff<0?'dn':r.diff>0?'up':''}">${r.diff!=null?(r.diff>0?'+':'')+fN(r.diff,1):''}</td></tr>`).join('')+'</tbody><caption class="note" style="caption-side:bottom;text-align:left;padding-top:10px">Figures are bags of feed.</caption>';
+}
+function showFeedCount(){const box=$('#feedCountForm');if(box.dataset.ready)return;box.dataset.ready=1;
+  box.innerHTML=formHTML('feed',null,'fFeedCount');const f=$('#fFeedCount');wireOther(f);
+  f.querySelector('[data-acts]').innerHTML='<div class="msg" style="margin:0 0 8px"></div><button class="btn" type="submit">Save feed count</button>';
+  f.addEventListener('submit',e=>{e.preventDefault();const m=f.querySelector('.msg');guard(async()=>{const o=readForm(f);saveName(o.by);stamp(o);await db.collection('feed').add(o);logAct('Counted the feed: '+fN(o.bags,1)+' bags on '+dLabel(o.date),o.by);say(m,'Saved: '+fN(o.bags,1)+' bags counted on '+dLabel(o.date)+'.');fe(f,'bags').value='';fe(f,'remarks').value=''},m)})}
+$('#fdRange').onchange=()=>render();$('#fdRows').onchange=()=>render();
+$('#fFeedSet').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg');guard(async()=>{await db.doc('settings/feed').set({reorderDays:Number(f.reorderDays.value),bagKg:Number(f.bagKg.value)});say(m,'Saved.')},m)});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-goto]');if(a){recKind=a.dataset.goto;$$('#recSeg button').forEach(b=>b.classList.toggle('on',b.dataset.f===recKind));showRecord()}});
+
+function renderActivity(){const a=S.log||[];if(!a.length)return;$('#activity').innerHTML='<table class="health">'+a.slice(0,12).map(x=>`<tr><td><strong>${esc(x.by||'Someone')}</strong> ${esc(x.what)}</td><td class="n note">${esc(when(x.at))}</td></tr>`).join('')+'</table>'}
+/* ---------- render ---------- */
+let view='overview';
+function render(){
+  const rows=facts();
+  if(view==='overview'){renderOverview(rows);renderActivity()}
+  if(view==='charts')renderX();
+  if(view==='inventory'){if(invView==='eggs')renderInventory(rows);else renderFeed()}
+  if(view==='growth')renderGrowth(rows);
+  if(view==='customers')renderCustomers(rows);
+  if(view==='money')renderMoney(rows);
+  if(view==='history')renderHistory();
+  $('#custList')||document.body.insertAdjacentHTML('beforeend','<datalist id="custList"></datalist>');
+  $('#custList').innerHTML=[...new Set(S.sales.map(s=>String(s.customer||'').trim()).filter(Boolean))].sort().map(n=>`<option value="${esc(n)}">`).join('');
+}
+function route(){const v=(location.hash||'#overview').slice(1);view=$$('section[data-v]').some(s=>s.dataset.v===v)?v:'overview';
+  $$('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===view));$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view));
+  $('#nav a.on')?.scrollIntoView({block:'nearest',inline:'nearest'});render()}
+addEventListener('hashchange',route);
+bindSeg('#gPer',d=>{gP=d.p;render()});bindSeg('#gMet',d=>{gM=d.m;render()});bindSeg('#cPer',d=>{cDays=+d.d;render()});
+
+/* ---------- connect ---------- */
+status('Loading the farm records…');
+const timer=setTimeout(()=>status('The records cannot be reached yet. Check the connection; this page keeps trying.'),10000);
+let rt=null;const soon=()=>{clearTimeout(rt);rt=setTimeout(render,120)};
+const inClaude=typeof window.claude?.use==='function';
+const loadJs=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error('load '+src));document.head.appendChild(sc)});
+async function connectFirebase(){
+  const cfg=window.BEF_FIREBASE;if(!cfg||!cfg.apiKey){status('The database is not set up yet. Fill in firebase-config.js (see README).');return null}
+  const V='https://www.gstatic.com/firebasejs/10.12.2/';
+  await loadJs(V+'firebase-app-compat.js');await Promise.all([loadJs(V+'firebase-auth-compat.js'),loadJs(V+'firebase-firestore-compat.js')]);
+  firebase.initializeApp(cfg);const fs=firebase.firestore();
+  try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+  const auth=firebase.auth();
+  USER=await new Promise(r=>{const un=auth.onAuthStateChanged(u=>{if(u){un();r(u)}else{clearTimeout(timer);status('');$('#login').hidden=false}})});
+  $('#login').hidden=true;$('#userBox').hidden=false;$('#userName').textContent=USER.displayName||USER.email;
+  $('#signOut').onclick=()=>auth.signOut().then(()=>location.reload());
+  return {collection:n=>fs.collection(n),doc:p=>fs.doc(p),batch:()=>fs.batch(),fs};
+}
+$('#fLogin').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg');say(m,'Signing in…');
+  firebase.auth().signInWithEmailAndPassword(f.email.value.trim(),f.pw.value).catch(err=>say(m,err.code==='auth/invalid-credential'||err.code==='auth/wrong-password'||err.code==='auth/user-not-found'?'Wrong email or password.':err.code==='auth/network-request-failed'?'No internet connection. Try again.':'Could not sign in. Try again.',1))});
+$('#forgot').onclick=()=>{const f=$('#fLogin'),m=f.querySelector('.msg'),em=f.email.value.trim();if(!em){say(m,'Type your email first, then tap Forgot password.',1);return}
+  firebase.auth().sendPasswordResetEmail(em).then(()=>say(m,'A reset link has been sent to '+em+'.')).catch(()=>say(m,'Could not send the reset email.',1))};
+async function importNotebook(btn){btn.disabled=true;btn.textContent='Importing…';
+  try{const rows=await (await fetch('data/notebook-2026.json')).json();
+    if(db.batch){for(let i=0;i<rows.length;i+=400){const b=db.batch();for(const r of rows.slice(i,i+400))b.set(db.fs.doc('days/'+r.date),r);await b.commit()}}
+    else for(const r of rows)await db.doc('days/'+r.date).set(r);
+    logAct('Imported '+rows.length+' days from the notebook (May–Nov 2026)');status('Imported '+rows.length+' days from the notebook.')}
+  catch(e){btn.disabled=false;btn.textContent='Try the import again';status('The import failed. Check the connection and try again.')}}
+(async()=>{
+  try{db=inClaude?await claude.use('db'):await connectFirebase()}catch(e){db=null;status('Could not reach the database. Check the internet connection and reload.');return}
+  if(!db){clearTimeout(timer);if(inClaude)status('Sign in to Claude to see and record the farm data.');return}
+  if(inClaude){try{const u=await claude.use('user');if(u){const c=await u.can('data.write');if(c===false)S.canWrite=false}}catch(e){}}
+  else{try{const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}}
+  let n=0;const seen={};const done=k=>{if(!seen[k]){seen[k]=1;if(++n===5){clearTimeout(timer);
+    if(!S.days.size&&!inClaude){status('');$('#status').hidden=false;$('#status').innerHTML='No records yet. <button class="rowbtn" id="impBtn" type="button">Import the notebook records (May–Nov 2026)</button>';$('#impBtn').onclick=e=>importNotebook(e.target)}
+    else status(S.canWrite?'':'You can view these records. Ask the owner for Contributor access to record entries.')}}};
+  const sub=(name,fn)=>db.collection(name).onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)done(name);soon();if(name==='days'&&recKind==='days'&&$('#fRec')&&document.activeElement?.form!==$('#fRec'))loadDay($('#fRec'))},err=>{done(name);status(err?.code==='permission-denied'?'Your account cannot read the records. Ask the owner to check the database rules.':'Some records could not load ('+name+').')});
+  sub('days',s=>{S.days=new Map(s.docs.map(d=>{const x=d.data();return [x.date||d.id,{...x,date:x.date||d.id}]}))});
+  sub('sales',s=>{S.sales=s.docs.map(d=>({...d.data(),id:d.id}))});
+  sub('expenses',s=>{S.expenses=s.docs.map(d=>({...d.data(),id:d.id}))});
+  sub('income',s=>{S.income=s.docs.map(d=>({...d.data(),id:d.id}))});
+  sub('feed',s=>{S.feed=s.docs.map(d=>({...d.data(),id:d.id}))});
+  db.collection('log').orderBy('at','desc').limit(30).onSnapshot(s=>{S.log=s.docs.map(d=>d.data());if(view==='overview')renderActivity()},()=>{});
+  db.doc('settings/feed').onSnapshot(d=>{if(d.exists){const v=d.data();S.fset={reorderDays:num(v.reorderDays)||7,bagKg:num(v.bagKg)||25}}soon()},()=>{});
+})();
+showRecord();route();
+}
+</script>
+</body>
+</html>

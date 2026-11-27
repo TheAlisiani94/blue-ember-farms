@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    // Put the owner's / admins' login emails here. Only they can delete records.
+    function isAdmin() { return signedIn() && request.auth.token.email in [
+      'owner@example.com'
+    ]; }
+
+    // Farm records: everyone signed in can read, add and edit; only admins can delete.
+    match /{col}/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && col != 'log';
+      allow delete: if isAdmin() && col != 'log';
+    }
+    // Activity log: anyone signed in can add and read; nobody can change or delete it.
+    match /log/{id} {
+      allow read, create: if signedIn();
+      allow update, delete: if false;
+    }
+  }
+}
