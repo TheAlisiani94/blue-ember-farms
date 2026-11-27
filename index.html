@@ -296,7 +296,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </main>
 
 <div class="modal" id="login" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lgT" style="max-width:420px">
-  <img src="lockup.png" alt="Blue Ember Farms" style="height:56px;display:block;margin-bottom:12px"><h3 id="lgT">Sign in</h3><p class="note">Use the email and password the farm owner set up for you.</p>
+  <img src="lockup.png" alt="Blue Ember Farms" style="height:56px;display:block;margin-bottom:12px;background:#fff;border-radius:10px;padding:4px 8px"><h3 id="lgT">Sign in</h3><p class="note">Use the email and password the farm owner set up for you.</p>
   <form id="fLogin" style="margin-top:14px;gap:12px"><label>Email<input type="email" name="email" required autocomplete="username"></label><label>Password<input type="password" name="pw" required autocomplete="current-password"></label>
   <button class="btn" type="submit">Sign in</button><button class="rowbtn" type="button" id="forgot" style="align-self:flex-start">Forgot password?</button><div class="msg"></div></form></div></div>
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -915,7 +915,15 @@ async function connectFirebase(){
   return {collection:n=>fs.collection(n),doc:p=>fs.doc(p),batch:()=>fs.batch(),fs};
 }
 $('#fLogin').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg');say(m,'Signing in…');
-  firebase.auth().signInWithEmailAndPassword(f.email.value.trim(),f.pw.value).catch(err=>say(m,err.code==='auth/invalid-credential'||err.code==='auth/wrong-password'||err.code==='auth/user-not-found'?'Wrong email or password.':err.code==='auth/network-request-failed'?'No internet connection. Try again.':'Could not sign in. Try again.',1))});
+  firebase.auth().signInWithEmailAndPassword(f.email.value.trim(),f.pw.value).catch(err=>{const c=err&&err.code||'';const M={
+  'auth/invalid-credential':'Wrong email or password. If you have not set a password yet, tap Forgot password and use the link in your email (check Spam too).',
+  'auth/wrong-password':'Wrong password. Tap Forgot password to set a new one.','auth/user-not-found':'No login exists for this email. Ask the owner to add you in Firebase → Authentication → Users.',
+  'auth/invalid-email':'That email address is not valid.','auth/user-disabled':'This login has been turned off by the owner.',
+  'auth/too-many-requests':'Too many tries. Wait a few minutes, or reset your password.','auth/network-request-failed':'No internet connection. Try again.',
+  'auth/operation-not-allowed':'Email and password sign-in is turned off. In Firebase go to Authentication → Sign-in method and enable Email/Password.',
+  'auth/unauthorized-domain':'This web address is not allowed yet. In Firebase add thealisiani94.github.io under Authentication → Settings → Authorized domains.',
+  'auth/api-key-not-valid':'The Firebase settings in firebase-config.js are wrong.'};
+  say(m,(M[c]||'Could not sign in.')+(c?' ('+c+')':''),1)})});
 $('#forgot').onclick=()=>{const f=$('#fLogin'),m=f.querySelector('.msg'),em=f.email.value.trim();if(!em){say(m,'Type your email first, then tap Forgot password.',1);return}
   firebase.auth().sendPasswordResetEmail(em).then(()=>say(m,'A reset link has been sent to '+em+'.')).catch(()=>say(m,'Could not send the reset email.',1))};
 async function importNotebook(btn){btn.disabled=true;btn.textContent='Importing…';
