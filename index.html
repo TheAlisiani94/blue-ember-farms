@@ -168,7 +168,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .modal[hidden]{display:none}
 .sheet{background:var(--card);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 @media(min-width:700px){.modal{align-items:center}.sheet{border-radius:20px}}
-.sheet .fgrid{grid-template-columns:1fr}.sheet .fgrp{box-shadow:none}.sheet .grp{grid-template-columns:1fr;gap:8px}.sheet .grp .fg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.ledger td,.ledger th{padding:8px 6px}@media(max-width:600px){.ledger .hm{display:none}.ledger{font-size:13px}}
+.sheet .fgrid{grid-template-columns:1fr}.sheet .fgrp{box-shadow:none}.sheet .grp{grid-template-columns:1fr;gap:8px}.sheet .grp .fg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.ledger td,.ledger th{padding:8px 6px}.htab td:first-child{white-space:nowrap}.htab .rowbtn{padding:6px;min-height:32px}@media(max-width:600px){.ledger .hm{display:none}.ledger{font-size:13px}}
 .cbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cbtns .btn{min-height:38px;padding:8px 14px;font-size:14px}
 .sheet.wide{width:min(1000px,100%)}
 .sheet .acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
@@ -258,7 +258,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
     <div style="margin-bottom:14px"><b style="font-size:12px;color:var(--mute)">Figures</b><div class="chips" id="xMet" style="margin-top:6px"></div></div>
     <div class="ctl">
       <div><b>Group by</b><div class="seg" id="xBy"><button data-v="day">Day</button><button data-v="week" class="on">Week</button><button data-v="month">Month</button><button data-v="year">Year</button></div></div>
-      <div><b>Dates</b><div style="display:flex;gap:6px"><select id="xRT" aria-label="Range type"><option value="all">All records</option><option value="year">A year</option><option value="month">A month</option><option value="week">A week</option><option value="custom">From – to</option></select><select id="xRV" aria-label="Which" hidden></select></div>
+      <div><b>Dates</b><div style="display:flex;gap:6px"><select id="xRT" aria-label="Range type"><option value="all">All records</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 3 months</option><option value="tm">This month</option><option value="lm">Last month</option><option value="ty">This year</option><option value="year">A year…</option><option value="month">A month…</option><option value="week">A week…</option><option value="day">A specific day…</option><option value="custom">From – to…</option></select><input type="date" id="xDay" aria-label="Day" hidden style="width:auto"><select id="xRV" aria-label="Which" hidden></select></div>
         <div id="xCustom" style="display:flex;gap:6px;margin-top:6px" hidden><input type="date" id="xFrom" aria-label="From"><input type="date" id="xTo" aria-label="To"></div></div>
       <div><b>Chart</b><select id="xType"><option value="line">Line</option><option value="bar">Bars side by side</option><option value="area">Area</option><option value="stacked">Stacked bars</option><option value="combo">Bars + line</option><option value="scatter">Scatter: first figure against second</option><option value="pie">Doughnut: share of each period</option><option value="heat">Calendar heat map (daily)</option></select></div>
       <div><b>Show values as</b><select id="xScale"><option value="actual">Actual numbers</option><option value="index">Index (first period = 100)</option><option value="pct">% change from the period before</option><option value="cum">Running total</option></select></div>
@@ -277,7 +277,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <section data-v="growth">
   <div class="head"><div><h2>Growth</h2><p>Change compares the average per day with the period before, so an unfinished week or month is still fair. Weeks start on Monday.</p></div></div>
   <div class="filters"><div class="seg" id="gPer"><button data-p="day">Day</button><button data-p="week" class="on">Week</button><button data-p="month">Month</button><button data-p="year">Year</button></div>
-    <div class="seg" id="gMet"><button data-m="sold" class="on">Crates sold</button><button data-m="collected">Collected</button><button data-m="eggRev">Egg sales</button><button data-m="profit">Profit</button></div></div>
+    <div class="seg" id="gMet"><button data-m="sold" class="on">Crates sold</button><button data-m="collected">Collected</button><button data-m="eggRev">Egg sales</button><button data-m="profit">Profit</button></div><span class="period"><select class="sm" id="gRP" aria-label="Dates"><option value="all" selected>All records</option><option value="today">Today</option><option value="yday">Yesterday</option><option value="tw">This week</option><option value="lw">Last week</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="tm">This month</option><option value="lm">Last month</option><option value="90">Last 3 months</option><option value="ty">This year</option><option value="day">A specific day…</option><option value="custom">From – to…</option></select><span id="gRD" hidden><input type="date" id="gROne" aria-label="Day"></span><span id="gRC" hidden><input type="date" id="gRF" aria-label="From"> – <input type="date" id="gRT" aria-label="To"></span></span></div>
   <div class="card scroll"><table id="gTab" class="stack"></table></div>
 </section>
 
@@ -294,8 +294,9 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </section>
 
 <section data-v="history">
-  <div class="head"><div><h2>History</h2><p>Tap See more for the full details of an entry, or Edit to change or delete it.</p></div>
+  <div class="head"><div><h2>History</h2><p>Pick dates or search. Tap More for full details, or Edit to change or delete.</p></div>
     <div class="seg" id="hSeg"><button data-h="days" class="on">Daily counts</button><button data-h="sales">Sales</button><button data-h="feed">Feed counts</button><button data-h="expenses">Expenses</button><button data-h="income">Other income</button></div></div>
+  <div class="filters"><span class="period"><select class="sm" id="hRP" aria-label="Dates"><option value="all" selected>All records</option><option value="today">Today</option><option value="yday">Yesterday</option><option value="tw">This week</option><option value="lw">Last week</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="tm">This month</option><option value="lm">Last month</option><option value="90">Last 3 months</option><option value="ty">This year</option><option value="day">A specific day…</option><option value="custom">From – to…</option></select><span id="hRD" hidden><input type="date" id="hROne" aria-label="Day"></span><span id="hRC" hidden><input type="date" id="hRF" aria-label="From"> – <input type="date" id="hRT" aria-label="To"></span></span><input type="search" id="hQ" placeholder="Search name, customer, remarks…" aria-label="Search" style="max-width:280px;min-height:36px;padding:6px 12px;font-size:14px"><span class="note" id="hSum" style="margin:0"></span><button class="btn sec" type="button" id="hCsv" style="min-height:36px;padding:6px 14px;font-size:14px;margin-left:auto">Download</button></div>
   <div class="card scroll" id="histBody"></div>
 </section>
 </main>
@@ -403,6 +404,25 @@ function axesFor(units,stacked,zero=true){const y={};units.forEach((u,i)=>y['y'+
   title:{display:true,text:unitAxis(u),font:{size:11}},ticks:{maxTicksLimit:6,callback:v=>tick(u,v)}});return y}
 const xAxis=stacked=>({stacked,grid:{display:false},border:{display:false},ticks:{maxRotation:0,autoSkip:true,autoSkipPadding:14}});
 
+/* ---------- shared date filter ---------- */
+function presetRange(p,one,from,to){const t=today(),d=D(t);
+  if(p==='today')return [t,t];if(p==='yday'){const y=iso(addD(d,-1));return [y,y]}
+  if(p==='7'||p==='30'||p==='90')return [iso(addD(d,-(+p)+1)),t];
+  if(p==='tw')return [iso(monday(d)),t];if(p==='lw'){const m=monday(d);return [iso(addD(m,-7)),iso(addD(m,-1))]}
+  if(p==='tm')return [t.slice(0,8)+'01',t];
+  if(p==='lm'){return [iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1))),iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),0)))]}
+  if(p==='ty')return [t.slice(0,4)+'-01-01',t];
+  if(p==='day'&&one)return [one,one];
+  if(p==='custom'&&from&&to)return from<=to?[from,to]:[to,from];
+  return null}
+const rangeGet=id=>presetRange($('#'+id+'P').value,$('#'+id+'One').value,$('#'+id+'F').value,$('#'+id+'T').value);
+function rangeWire(id,cb){const P=$('#'+id+'P'),upd=()=>{const v=P.value;$('#'+id+'D').hidden=v!=='day';$('#'+id+'C').hidden=v!=='custom';
+    if(v==='day'&&!$('#'+id+'One').value)$('#'+id+'One').value=today();
+    if(v==='custom'&&!$('#'+id+'F').value){$('#'+id+'T').value=today();$('#'+id+'F').value=iso(addD(D(today()),-29))}cb()};
+  P.onchange=upd;['One','F','T'].forEach(k=>$('#'+id+k).onchange=cb)}
+const inRange=(r,date)=>!r||(date>=r[0]&&date<=r[1]);
+const rangeTxt=r=>!r?'all records':r[0]===r[1]?dLabel(r[0])+' '+r[0].slice(0,4):dLabel(r[0])+' – '+dLabel(r[1])+' '+r[1].slice(0,4);
+
 /* ---------- overview ---------- */
 const OV={by:'day',range:'84',met:['collected','sold'],type:'bar'};
 const OVM=['collected','sold','pcs','eggRev','profit','expense','mortality','cracked'];
@@ -474,6 +494,7 @@ $('#xMet').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)
   $$('#xMet .chip').forEach(c=>c.classList.toggle('on',X.met.includes(c.dataset.k)));renderX()});
 const xCol=k=>COL[MK.indexOf(k)%COL.length];
 function rangeOf(rows){
+  {const pr=presetRange(X.rt,X.day,null,null);if(pr&&X.rt!=='custom')return pr}
   if(X.rt==='year'&&X.rv)return [X.rv+'-01-01',X.rv+'-12-31'];
   if(X.rt==='month'&&X.rv){const y=+X.rv.slice(0,4),mm=+X.rv.slice(5,7);return [X.rv+'-01',iso(new Date(Date.UTC(y,mm,0)))]}
   if(X.rt==='week'&&X.rv)return [X.rv,iso(addD(D(X.rv),6))];
@@ -482,7 +503,7 @@ function rangeOf(rows){
 }
 function prevRange(r){
   if(X.cmp==='ly'){const f=s=>{const d=D(s);d.setUTCFullYear(d.getUTCFullYear()-1);return iso(d)};return [f(r[0]),f(r[1])]}
-  if(X.rt==='month'){const d=D(r[0]);const p=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1));return [iso(p),iso(new Date(Date.UTC(p.getUTCFullYear(),p.getUTCMonth()+1,0)))]}
+  if(X.rt==='tm'||X.rt==='lm'||X.rt==='month'){const d=D(r[0]);const p=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1));return [iso(p),iso(new Date(Date.UTC(p.getUTCFullYear(),p.getUTCMonth()+1,0)))]}
   if(X.rt==='year'){const y=+r[0].slice(0,4)-1;return [y+'-01-01',y+'-12-31']}
   const len=(D(r[1])-D(r[0]))/864e5+1;return [iso(addD(D(r[0]),-len)),iso(addD(D(r[0]),-1))]}
 function fillRangeOptions(rows){
@@ -504,7 +525,7 @@ function renderX(){
   const r=rangeOf(rows),sub=rows.filter(x=>x.date>=r[0]&&x.date<=r[1]);
   const gs=group(sub,X.by),labels=gs.map(g=>gLabel(X.by,g.k));
   $('#xTitle').textContent=X.met.map(k=>M[k].l).join(' vs ');
-  let note=`${dLabel(r[0])} ${r[0].slice(0,4)} – ${dLabel(r[1])} ${r[1].slice(0,4)}, by ${X.by}. `;
+  let note=r[0]===r[1]?`${DOW[dow(r[0])]} ${dLabel(r[0])} ${r[0].slice(0,4)}. `:`${dLabel(r[0])} ${r[0].slice(0,4)} – ${dLabel(r[1])} ${r[1].slice(0,4)}, by ${X.by}. `;
   const units=[...new Set(X.met.map(k=>M[k].u))];
   let scale=X.scale;if(scale==='actual'&&units.length>2&&!['scatter','pie','heat'].includes(X.type)){scale='index';note+='These figures use more than two kinds of unit, so they are shown as an index (first period = 100). '}
   const unitOf=k=>scale==='index'?'index':scale==='pct'?'pctc':M[k].u;
@@ -580,18 +601,19 @@ $('#ovP').onchange=e=>{const v=e.target.value;$('#ovCustom').hidden=v!=='custom'
   const len=v==='7'||v==='tw'||v==='lw'?7:v==='30'||v==='tm'||v==='lm'?30:999;OV.by=len<=31?'day':len<=120?'week':'week';if(v==='ty'||v==='all')OV.by='month';$$('#ovBy button').forEach(b=>b.classList.toggle('on',b.dataset.v===OV.by));render()};
 $('#ovFrom').onchange=e=>{OVP.from=e.target.value;render()};$('#ovTo').onchange=e=>{OVP.to=e.target.value;render()};bindSeg('#ovType',d=>{OV.type=d.v;render()});
 $('#ovRange').onchange=e=>{OV.range=e.target.value;render()};
-$('#xRT').onchange=e=>{X.rt=e.target.value;X.rv='';if(X.rt==='week')X.by='day';if(X.rt==='month'&&X.by==='month')X.by='week';if(X.rt==='year'&&X.by==='year')X.by='month';
+$('#xRT').onchange=e=>{X.rt=e.target.value;X.rv='';$('#xDay').hidden=X.rt!=='day';if(X.rt==='day'){if(!$('#xDay').value)$('#xDay').value=today();X.day=$('#xDay').value;X.by='day'}if(['today','yday','7','tw','lw'].includes(X.rt))X.by='day';if(X.rt==='week')X.by='day';if(X.rt==='month'&&X.by==='month')X.by='week';if(X.rt==='year'&&X.by==='year')X.by='month';
   $$('#xBy button').forEach(b=>b.classList.toggle('on',b.dataset.v===X.by));
   if(X.rt==='custom'&&!X.from){const r=facts();X.from=r.length?iso(addD(D(r.at(-1).date),-30)):today();X.to=r.at(-1)?.date||today();$('#xFrom').value=X.from;$('#xTo').value=X.to}renderX()};
-$('#xRV').onchange=e=>{X.rv=e.target.value;renderX()};$('#xFrom').onchange=e=>{X.from=e.target.value;renderX()};$('#xTo').onchange=e=>{X.to=e.target.value;renderX()};
+$('#xRV').onchange=e=>{X.rv=e.target.value;renderX()};$('#xDay').onchange=e=>{X.day=e.target.value;renderX()};$('#xFrom').onchange=e=>{X.from=e.target.value;renderX()};$('#xTo').onchange=e=>{X.to=e.target.value;renderX()};
 $('#xType').onchange=e=>{X.type=e.target.value;renderX()};$('#xScale').onchange=e=>{X.scale=e.target.value;renderX()};$('#xCmp').onchange=e=>{X.cmp=e.target.value;renderX()};
 $('#bWhat').onchange=()=>renderX();
 
 /* ---------- growth ---------- */
 let gP='week',gM='sold';
 function renderGrowth(rows){
+  const gr=rangeGet('gR');rows=rows.filter(r=>inRange(gr,r.date));
   let list=group(rows,gP).reverse();if(gP==='day')list=list.slice(0,90);
-  if(!list.length){$('#gTab').innerHTML='<tr><td>No records yet.</td></tr>';return}
+  if(!list.length){$('#gTab').innerHTML='<tr><td>No records in these dates.</td></tr>';return}
   const u=M[gM].u,max=Math.max(1,...list.map(g=>Math.abs(g[gM]/g.days)));
   const full=g=>gP==='day'?1:gP==='week'?7:gP==='year'?(+g.k%4?365:366):new Date(Date.UTC(+g.k.slice(0,4),+g.k.slice(5,7),0)).getUTCDate();
   $('#gTab').innerHTML=`<thead><tr><th>Period</th><th class="n">Total</th>${gP==='day'?'':'<th class="n">Per day</th>'}<th class="n">Change</th><th style="width:26%">Compared</th></tr></thead><tbody>`+
@@ -748,20 +770,28 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeEdi
 
 /* ---------- history ---------- */
 let hView='days';
-const acts=(k,id)=>`<span style="white-space:nowrap"><button class="rowbtn" data-view="${esc(k)}" data-id="${esc(id)}">See more</button><button class="rowbtn" data-edit="${esc(k)}" data-id="${esc(id)}">Edit</button></span>`;
+const acts=(k,id)=>`<span style="white-space:nowrap"><button class="rowbtn" data-view="${esc(k)}" data-id="${esc(id)}">More</button><button class="rowbtn" data-edit="${esc(k)}" data-id="${esc(id)}">Edit</button></span>`;
 const dd=s=>DOW[dow(s)]+' '+dLabel(s)+' '+s.slice(0,4);
+function histList(){const r=rangeGet('hR'),q=$('#hQ').value.trim().toLowerCase();
+  const src=hView==='days'?[...S.days.values()]:S[hView];
+  return src.filter(x=>inRange(r,x.date)&&(!q||Object.values(x).some(v=>String(v).toLowerCase().includes(q)))).sort((a,b)=>a.date<b.date?1:-1)}
 function renderHistory(){
-  let h='';const desc=(a,b)=>a.date<b.date?1:-1;
-  if(hView==='days'){const ds=[...S.days.values()].sort(desc).slice(0,250);
-    h=`<table class="stack"><thead><tr><th>Date</th><th class="n">Collected</th><th class="n">Loose eggs</th><th class="n">Sold</th><th></th></tr></thead><tbody>`+ds.map(d=>`<tr><td>${esc(dd(d.date))}</td><td class="n">${esc(d.collected??'–')}</td><td class="n">${esc(d.pcs??'–')}</td><td class="n">${esc(d.sold??(S.sales.some(x=>x.date===d.date)?'by sale':'–'))}</td><td class="n">${acts('days',d.date)}</td></tr>`).join('')+'</tbody></table>'}
-  if(hView==='sales'){const ss=[...S.sales].sort(desc).slice(0,300);
-    h=ss.length?`<table class="stack"><thead><tr><th>Date</th><th>Customer</th><th class="n">Crates</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+ss.map(x=>`<tr><td>${esc(dd(x.date))}</td><td>${esc(x.customer)}</td><td class="n">${num(x.crates)}</td><td class="n">${fNaira(num(x.crates)*num(x.price))}</td><td class="n">${acts('sales',x.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No sales recorded yet.</p>'}
-  if(hView==='expenses'){const es=[...S.expenses].sort(desc);
-    h=es.length?`<table class="stack"><thead><tr><th>Date</th><th>Category</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+es.map(e=>`<tr><td>${esc(dd(e.date))}</td><td>${esc(named(e.category,e.categoryOther))}</td><td class="n">${fNaira(num(e.amount))}</td><td class="n">${acts('expenses',e.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No expenses recorded yet.</p>'}
-  if(hView==='feed'){const fs=[...S.feed].sort(desc);
-    h=fs.length?`<table class="stack"><thead><tr><th>Date</th><th class="n">Bags</th><th>Recorded by</th><th></th></tr></thead><tbody>`+fs.map(f=>`<tr><td>${esc(dd(f.date))}${f.action==='Bought feed'?' <span class="tag">bought</span>':''}</td><td class="n">${fN(num(f.bags),1)}</td><td>${esc(f.by||'')}</td><td class="n">${acts('feed',f.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No feed counts yet. Count the bags on Inventory → Feed.</p>'}
-  if(hView==='income'){const is=[...S.income].sort(desc);
-    h=is.length?`<table class="stack"><thead><tr><th>Date</th><th>Source</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+is.map(e=>`<tr><td>${esc(dd(e.date))}</td><td>${esc(named(e.stream,e.streamOther))}</td><td class="n">${fNaira(num(e.amount))}</td><td class="n">${acts('income',e.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No other income recorded yet.</p>'}
+  let h='';const all=histList(),r=rangeGet('hR');const F2=()=>all.slice(0,400);
+  const tot=hView==='days'?`${fN(all.reduce((a,x)=>a+num(x.collected),0))} crates collected · ${fN(all.reduce((a,x)=>a+num(x.sold),0))} sold`:
+    hView==='sales'?`${fN(all.reduce((a,x)=>a+num(x.crates),0))} crates · ${fNaira(all.reduce((a,x)=>a+num(x.crates)*num(x.price),0))}`:
+    hView==='feed'?`${all.length} counts`:fNaira(all.reduce((a,x)=>a+num(x.amount),0));
+  $('#hSum').textContent=`${all.length} ${all.length===1?'entry':'entries'} · ${tot} · ${rangeTxt(r)}${all.length>400?' · showing the newest 400':''}`;
+  if(!all.length){$('#histBody').innerHTML='<p class="note">Nothing recorded in these dates'+($('#hQ').value.trim()?' matching your search':'')+'.</p>';return}
+  if(hView==='days'){const ds=F2([...S.days.values()]);
+    h=`<table class="ledger htab"><thead><tr><th>Date</th><th class="n">Collected</th><th class="n hm">Loose eggs</th><th class="n">Sold</th><th></th></tr></thead><tbody>`+ds.map(d=>`<tr><td>${esc(DOW[dow(d.date)]+' '+dLabel(d.date))}<span class=\"hm\"> ${d.date.slice(0,4)}</span></td><td class="n">${esc(d.collected??'–')}</td><td class="n hm">${esc(d.pcs??'–')}</td><td class="n">${esc(d.sold??(S.sales.some(x=>x.date===d.date)?'by sale':'–'))}</td><td class="n">${acts('days',d.date)}</td></tr>`).join('')+'</tbody></table>'}
+  if(hView==='sales'){const ss=F2(S.sales);
+    h=ss.length?`<table class="ledger htab"><thead><tr><th>Date</th><th>Customer</th><th class="n">Crates</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+ss.map(x=>`<tr><td>${esc(DOW[dow(x.date)]+' '+dLabel(x.date))}<span class=\"hm\"> ${x.date.slice(0,4)}</span></td><td>${esc(x.customer)}</td><td class="n">${num(x.crates)}</td><td class="n">${fNaira(num(x.crates)*num(x.price))}</td><td class="n">${acts('sales',x.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No sales recorded yet.</p>'}
+  if(hView==='expenses'){const es=F2(S.expenses);
+    h=es.length?`<table class="ledger htab"><thead><tr><th>Date</th><th>Category</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+es.map(e=>`<tr><td>${esc(DOW[dow(e.date)]+' '+dLabel(e.date))}<span class=\"hm\"> ${e.date.slice(0,4)}</span></td><td>${esc(named(e.category,e.categoryOther))}</td><td class="n">${fNaira(num(e.amount))}</td><td class="n">${acts('expenses',e.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No expenses recorded yet.</p>'}
+  if(hView==='feed'){const fs=F2(S.feed);
+    h=fs.length?`<table class="ledger htab"><thead><tr><th>Date</th><th class="n">Bags</th><th class="hm">Recorded by</th><th></th></tr></thead><tbody>`+fs.map(f=>`<tr><td>${esc(DOW[dow(f.date)]+' '+dLabel(f.date))}<span class=\"hm\"> ${f.date.slice(0,4)}</span>${f.action==='Bought feed'?' <span class="tag">bought</span>':''}</td><td class="n">${fN(num(f.bags),1)}</td><td class="hm">${esc(f.by||'')}</td><td class="n">${acts('feed',f.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No feed counts yet. Count the bags on Inventory → Feed.</p>'}
+  if(hView==='income'){const is=F2(S.income);
+    h=is.length?`<table class="ledger htab"><thead><tr><th>Date</th><th>Source</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+is.map(e=>`<tr><td>${esc(DOW[dow(e.date)]+' '+dLabel(e.date))}<span class=\"hm\"> ${e.date.slice(0,4)}</span></td><td>${esc(named(e.stream,e.streamOther))}</td><td class="n">${fNaira(num(e.amount))}</td><td class="n">${acts('income',e.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No other income recorded yet.</p>'}
   $('#histBody').innerHTML=h;
 }
 function openView(kind,id){
@@ -788,6 +818,14 @@ function openView(kind,id){
 }
 $('#histBody').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)openEdit(b.dataset.edit,b.dataset.id);const v=e.target.closest('[data-view]');if(v)openView(v.dataset.view,v.dataset.id)});
 bindSeg('#hSeg',d=>{hView=d.h;renderHistory()});
+rangeWire('hR',renderHistory);$('#hQ').addEventListener('input',()=>{clearTimeout(window.__hq);window.__hq=setTimeout(renderHistory,200)});
+rangeWire('gR',()=>render());
+$('#hCsv').onclick=()=>{const all=histList();if(!all.length)return;
+  const cols=[...new Set(all.flatMap(x=>Object.keys(x)))].filter(k=>k!=='id'&&k!=='savedBy');cols.sort((a,b)=>(a==='date'?-1:b==='date'?1:0));
+  const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const csv=[cols.join(','),...all.map(x=>cols.map(c=>q(x[c])).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));const r=rangeGet('hR');
+  a.download=`blue-ember-${hView}${r?'-'+r[0]+'_to_'+r[1]:''}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 
 
 /* ---------- inventory ---------- */
