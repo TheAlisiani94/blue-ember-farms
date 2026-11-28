@@ -6,6 +6,7 @@
 <title>Blue Ember Farms</title>
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a modern farm dashboard — calm, quick to read on a phone, numbers first.
@@ -920,7 +921,7 @@ bindSeg('#gPer',d=>{gP=d.p;render()});bindSeg('#gMet',d=>{gM=d.m;render()});bind
 
 /* ---------- connect ---------- */
 status('Loading the farm records…');
-const timer=setTimeout(()=>status('The records cannot be reached yet. Check the connection; this page keeps trying.'),10000);
+const timer=setTimeout(()=>status('Still connecting to the records. A slow network can take a little longer; entries you save are kept and sent once connected.'),15000);
 let rt=null;const soon=()=>{clearTimeout(rt);rt=setTimeout(render,120)};
 const inClaude=typeof window.claude?.use==='function';
 const loadJs=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error('load '+src));document.head.appendChild(sc)});
@@ -928,7 +929,7 @@ async function connectFirebase(){
   const cfg=window.BEF_FIREBASE;if(!cfg||!cfg.apiKey){status('The database is not set up yet. Fill in firebase-config.js (see README).');return null}
   const V='https://www.gstatic.com/firebasejs/10.12.2/';
   await loadJs(V+'firebase-app-compat.js');await Promise.all([loadJs(V+'firebase-auth-compat.js'),loadJs(V+'firebase-firestore-compat.js')]);
-  firebase.initializeApp(cfg);const fs=firebase.firestore();
+  firebase.initializeApp(cfg);const fs=firebase.firestore();try{fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
   try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
   const auth=firebase.auth();
   USER=await new Promise(r=>{const un=auth.onAuthStateChanged(u=>{if(u){un();r(u)}else{clearTimeout(timer);status('');document.body.classList.add('locked');$('#login').hidden=false}})});
@@ -961,11 +962,11 @@ async function importNotebook(btn){btn.disabled=true;
   else{try{const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}}
   let n=0;const seen={};const done=k=>{if(!seen[k]){seen[k]=1;if(++n===5){clearTimeout(timer);
     if(!S.days.size&&!inClaude){status('Loading the notebook records (May–Nov 2026) for the first time…');
-      db.doc('settings/import').get().then(d=>{if(d.exists&&d.data().done){status('');return}
+      Promise.all([db.doc('settings/import').get(),db.collection('days').limit(1).get(db.fs?{source:'server'}:undefined)]).then(([d,q])=>{if((d.exists&&d.data().done)||!q.empty){status('');return}
         const b=document.createElement('button');importNotebook(b).then(()=>db.doc('settings/import').set({done:true,at:new Date().toISOString(),by:USER?.email||''}))})
         .catch(()=>status('Could not load the notebook records. Reload the page to try again.'))}
     else status(S.canWrite?'':'You can view these records. Ask the owner for Contributor access to record entries.')}}};
-  const sub=(name,fn)=>db.collection(name).onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)done(name);soon();if(name==='days'&&recKind==='days'&&$('#fRec')&&document.activeElement?.form!==$('#fRec'))loadDay($('#fRec'))},err=>{done(name);status(err?.code==='permission-denied'?'Your account cannot read the records. Ask the owner to check the database rules.':'Some records could not load ('+name+').')});
+  const sub=(name,fn)=>db.collection(name).onSnapshot(s=>{fn(s);done(name);soon();if(name==='days'&&recKind==='days'&&$('#fRec')&&document.activeElement?.form!==$('#fRec'))loadDay($('#fRec'))},err=>{done(name);status(err?.code==='permission-denied'?'Your account cannot read the records. Ask the owner to check the database rules.':'Some records could not load ('+name+').')});
   sub('days',s=>{S.days=new Map(s.docs.map(d=>{const x=d.data();return [x.date||d.id,{...x,date:x.date||d.id}]}))});
   sub('sales',s=>{S.sales=s.docs.map(d=>({...d.data(),id:d.id}))});
   sub('expenses',s=>{S.expenses=s.docs.map(d=>({...d.data(),id:d.id}))});
