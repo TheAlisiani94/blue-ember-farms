@@ -680,7 +680,10 @@ function renderMoney(rows){
 const fe=(f,n)=>f.querySelector('[name="'+n+'"]');
 const OPT=(a,v)=>a.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
 const L={action:['Bought feed','Counted stock'],feedType:['Layer mash','Grower mash','Chick mash','Concentrate','Other'],type:['Retailer / market seller','Wholesaler','Hotel / restaurant','Bakery / food vendor','Household','Institution','Other'],grade:['Good','Cracked','Small / pullet','Other'],method:['Cash','Bank transfer','POS','Credit (owes)','Other'],
-  category:['Feed','Drugs & vaccines','Labour','Fuel & power','Water','Transport','Crates & packaging','Repairs & equipment','Birds','Other'],stream:['Manure','Spent layers (old birds)','Feed bags','Empty crates','Other']};
+  category:['Feed','Drugs & vaccines','Labour','Fuel & power','Water','Transport','Crates & packaging','Repairs & equipment','Birds','Other'],stream:['Manure','Spent layers (old birds)','Feed bags','Empty crates','Other'],
+  drugKind:['Vaccine','Drug or antibiotic','Vitamins','Disinfectant','Other'],role:['Farm hand','Supervisor','Security','Casual worker','Other'],period:['Daily','Weekly','Monthly','One-off'],
+  fuelType:['Diesel','Petrol','Electricity bill','Cooking gas','Other'],waterSrc:['Water vendor','Water bill','Borehole','Other'],trip:['Delivering eggs','Buying feed','Buying drugs','Other'],
+  packItem:['Egg crates','Cartons','Nylon bags','Other'],workType:['Repair','New equipment','Maintenance'],birdType:['Day-old chicks','Point of lay','Growers','Other']};
 const F={
  days:[['date','Date','date',1,'Date'],['collected','Crates collected','int',0,'Eggs','crates'],['pcs','Loose eggs','int',0,'Eggs','eggs'],['cracked','Cracked eggs','int',0,'Eggs','eggs'],
    ['sold','Total crates sold','int','whole day, to check against the sale records','Sales check','crates'],
@@ -692,7 +695,16 @@ const F={
    ['by','Your name','text',1,'Sign off']],
  expenses:[['date','Date','date',1,'Date'],['category','Category','sel',0,'Expense'],['categoryOther','What was it for?','other',0,'Expense'],['amount','Amount','money',1,'Expense'],
    ['bags','Bags bought','dec',0,'Feed','bags'],['bagPrice','Price per bag','money',0,'Feed'],['feedType','Type of feed','sel',0,'Feed'],['feedTypeOther','What feed?','other',0,'Feed'],
-   ['item','Item','text',0,'Details'],['qty','Quantity','text',0,'Details'],['payee','Paid to','text',0,'Details'],['by','Your name','text',1,'Sign off']],
+   ['drugKind','Type','sel',0,'Drugs & vaccines'],['drugKindOther','What type?','other',0,'Drugs & vaccines'],['product','Product name','text',0,'Drugs & vaccines'],['dose','Quantity','text',0,'Drugs & vaccines'],['givenFor','Given for','text',0,'Drugs & vaccines'],
+   ['role','Role','sel',0,'Labour'],['roleOther','What role?','other',0,'Labour'],['period','Pay period','sel',0,'Labour'],['daysWorked','Days worked','int',0,'Labour','days'],
+   ['fuelType','Type','sel',0,'Fuel & power'],['fuelTypeOther','What type?','other',0,'Fuel & power'],['litres','Litres','dec',0,'Fuel & power','litres'],['perLitre','Price per litre','money',0,'Fuel & power'],['usedFor','Used for','text',0,'Fuel & power'],
+   ['waterSrc','Source','sel',0,'Water'],['waterSrcOther','What source?','other',0,'Water'],['waterQty','Quantity','text',0,'Water'],
+   ['trip','Trip for','sel',0,'Transport'],['tripOther','What trip?','other',0,'Transport'],['route','From – to','text',0,'Transport'],
+   ['packItem','Item','sel',0,'Crates & packaging'],['packItemOther','What item?','other',0,'Crates & packaging'],['pieces','Number bought','int',0,'Crates & packaging','pieces'],['piecePrice','Price each','money',0,'Crates & packaging'],
+   ['workType','Type','sel',0,'Repairs & equipment'],['equip','What was it?','text',0,'Repairs & equipment'],
+   ['birdType','Type of birds','sel',0,'Birds'],['birdTypeOther','What type?','other',0,'Birds'],['birdsN','Number of birds','int',0,'Birds','birds'],['birdPrice','Price per bird','money',0,'Birds'],['batch','Batch name','text',0,'Birds'],
+   ['payee','Paid to','text',0,'Paid to'],
+   ['item','Item','text',0,'Details'],['qty','Quantity','text',0,'Details'],['by','Your name','text',1,'Sign off']],
  income:[['date','Date','date',1,'Date'],['stream','Source','sel',0,'Income'],['streamOther','What was sold?','other',0,'Income'],['amount','Amount','money',1,'Income'],
    ['qty','Quantity','text',0,'Details'],['buyer','Buyer','text',0,'Details'],['by','Your name','text',1,'Sign off']],
  storecount:[['date','Date','date',1,'Date'],['store','Full crates counted','int',1,'Store count','crates'],['storePcs','Loose eggs counted','int',0,'Store count','eggs'],['by','Your name','text',1,'Sign off']],
@@ -704,7 +716,7 @@ let USER=null;const myName=()=>{try{return localStorage.getItem('bef_by')||USER?
 function formHTML(kind,x,id){
   const groups=[];for(const f of F[kind]){let g=groups.find(g=>g.n===f[4]);if(!g)groups.push(g={n:f[4],f:[]});g.f.push(f)}
   const val=n=>x?.[n]??(n==='date'?today():n==='price'?PRICE:n==='by'?myName():'');
-  const PH={customer:'Name',phone:'Optional',by:'Name',item:'e.g. vaccine',qty:'e.g. 10 bags',payee:'Name',buyer:'Name'};
+  const PH={product:'e.g. Lasota',dose:'e.g. 2 bottles, 1,000 doses',givenFor:'e.g. Newcastle, Gumboro',usedFor:'e.g. generator, van',waterQty:'e.g. 2 tanks',route:'e.g. farm to Onitsha market',equip:'e.g. drinkers, cage, generator',batch:'e.g. Batch 4',customer:'Name',phone:'Optional',by:'Name',item:'e.g. vaccine',qty:'e.g. 10 bags',payee:'Name',buyer:'Name'};
   const row=([n,l,t,req,g,unit])=>{const v=val(n),r=req===1?' required':'',hint=typeof req==='string'||n==='sold'?`<small class="hint">${esc(typeof req==='string'?req:'')}</small>`:'';
     if(t==='sel'){const cur=x?.[n]||L[n][0];return `<div class="row col"><span class="rl">${esc(l)}</span><div class="pills" role="radiogroup" aria-label="${esc(l)}">${L[n].map(o=>`<label class="pill"><input type="radio" name="${n}" value="${esc(o)}"${o===cur?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div></div>`}
     if(t==='other')return `<label class="row" data-other-of="${n.replace('Other','')}"><span class="rl">${esc(l)}</span><span class="rv"><input type="text" name="${n}" maxlength="60" placeholder="Type it here" value="${esc(x?.[n]??'')}"></span></label>`;
@@ -725,13 +737,20 @@ function wireOther(f){
     const s=e.target.closest('[data-st]');if(s){const i=s.parentElement.querySelector('input'),st=Number(i.step)||1;i.value=Math.max(0,num(i.value)+st*Number(s.dataset.st));i.dispatchEvent(new Event('input',{bubbles:true}))}});
   di.addEventListener('change',marks);marks();
   if(di.readOnly)f.querySelectorAll('[data-day]').forEach(b=>b.hidden=true);
-  if(f.dataset.kind==='expenses'){const fg=f.querySelector('[data-g="Feed"]'),fo=f.querySelector('[data-other-of=feedType]');
-    const u=()=>{const feed=f.querySelector('input[name=category]:checked')?.value==='Feed';fg.hidden=!feed;fo.hidden=!feed||f.querySelector('input[name=feedType]:checked')?.value!=='Other';fe(f,'bags').required=feed};
-    f.querySelectorAll('input[name=category],input[name=feedType]').forEach(r=>r.addEventListener('change',u));u();
-    const calc=()=>{const b=num(fe(f,'bags').value),p=num(fe(f,'bagPrice').value);if(b&&p){fe(f,'amount').value=b*p}};fe(f,'bags').addEventListener('input',calc);fe(f,'bagPrice').addEventListener('input',calc)}
+  if(f.dataset.kind==='expenses'){
+    const cats=L.category.filter(c=>c!=='Other'),REQ={Feed:['bags'],'Drugs & vaccines':['product'],'Repairs & equipment':['equip'],Birds:['birdsN']};
+    const PAYEE={Feed:'Supplier','Drugs & vaccines':'Supplier or vet',Labour:'Worker',Transport:'Driver or transporter','Crates & packaging':'Supplier','Repairs & equipment':'Done by or bought from',Birds:'Hatchery or seller'};
+    const det=f.querySelector('[data-g="Details"]');det.hidden=!(fe(f,'item').value||fe(f,'qty').value);
+    const u=()=>{const c=f.querySelector('input[name=category]:checked')?.value;
+      for(const g of cats){const sec=f.querySelector(`[data-g="${g}"]`);if(!sec)continue;sec.hidden=g!==c;for(const n of REQ[g]||[])fe(f,n).required=g===c}
+      f.querySelectorAll('[data-other-of]').forEach(l=>{const n=l.dataset.otherOf;if(n==='category')return;const sec=l.closest('.fgrp');const on=!sec.hidden&&f.querySelector(`input[name="${n}"]:checked`)?.value==='Other';l.hidden=!on;l.querySelector('input').required=on});
+      const pl=fe(f,'payee').closest('label').querySelector('.rl');pl.textContent=PAYEE[c]||'Paid to'};
+    f.addEventListener('change',e=>{if(e.target.type==='radio')u()});u();
+    for(const [q,pr] of [['bags','bagPrice'],['litres','perLitre'],['pieces','piecePrice'],['birdsN','birdPrice']]){const calc=()=>{const b=num(fe(f,q).value),p=num(fe(f,pr).value);if(b&&p)fe(f,'amount').value=b*p};fe(f,q).addEventListener('input',calc);fe(f,pr).addEventListener('input',calc)}}
 }
 function readForm(f){const kind=f.dataset.kind,o={};
   for(const [n,,t] of F[kind]){let v;
+    const el0=f.querySelector(`[name="${n}"]`);if(el0&&el0.closest('.fgrp[hidden],[data-other-of][hidden]'))continue;
     if(t==='sel')v=f.querySelector(`input[name="${n}"]:checked`)?.value||'';else{const el=fe(f,n);if(!el)continue;v=el.value.trim()}
     if(v==='')continue;
     if(t==='other'&&f.querySelector(`input[name="${n.replace('Other','')}"]:checked`)?.value!=='Other')continue;
@@ -753,7 +772,19 @@ async function guard(fn,el){if(!db){say(el,'Not connected. Sign in to save.',1);
 const stamp=o=>{o.savedAt=new Date().toISOString();if(USER?.email)o.savedBy=USER.email;return o};
 function logAct(what,by){if(!db)return;try{db.collection('log').add({at:new Date().toISOString(),by:by||myName()||USER?.email||'',what:String(what).slice(0,200)}).catch(()=>{})}catch(e){}}
 const when=t=>{const d=new Date(t);return isNaN(d)?'':d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-const describe=(kind,o)=>kind==='feed'?o.bags+' bags of feed counted':kind==='expenses'&&o.category==='Feed'&&o.bags?o.bags+' bags of feed, '+fNaira(o.amount):kind==='days'?'daily count for '+dLabel(o.date):kind==='sales'?o.crates+' crates to '+o.customer:kind==='expenses'?fNaira(o.amount)+' for '+named(o.category,o.categoryOther):fNaira(o.amount)+' from '+named(o.stream,o.streamOther);
+// one-line summary of an expense, whatever its category
+function expDetail(x){const q=(v,u)=>v!=null&&v!==''?(fN(num(v),num(v)%1?1:0)+' '+u).trim():'';const j=a=>a.filter(Boolean).join(' · ');
+  switch(x.category){case 'Feed':return j([q(x.bags,'bags'),x.feedType&&named(x.feedType,x.feedTypeOther)]);
+    case 'Drugs & vaccines':return j([x.product,x.drugKind&&named(x.drugKind,x.drugKindOther),x.dose,x.givenFor&&'for '+x.givenFor]);
+    case 'Labour':return j([x.role&&named(x.role,x.roleOther),x.period,q(x.daysWorked,'days')]);
+    case 'Fuel & power':return j([x.fuelType&&named(x.fuelType,x.fuelTypeOther),q(x.litres,'litres'),x.usedFor&&'for '+x.usedFor]);
+    case 'Water':return j([x.waterSrc&&named(x.waterSrc,x.waterSrcOther),x.waterQty]);
+    case 'Transport':return j([x.trip&&named(x.trip,x.tripOther),x.route]);
+    case 'Crates & packaging':return j([q(x.pieces,''),x.packItem&&named(x.packItem,x.packItemOther)]).replace(/^(\d[\d,]*) · /,'$1 ');
+    case 'Repairs & equipment':return j([x.workType,x.equip]);
+    case 'Birds':return j([q(x.birdsN,''),x.birdType&&named(x.birdType,x.birdTypeOther),x.batch]).replace(/^(\d[\d,]*) · /,'$1 ');
+    default:return j([x.item,x.qty])||''}}
+const describe=(kind,o)=>kind==='feed'?o.bags+' bags of feed counted':kind==='expenses'&&o.category==='Feed'&&o.bags?o.bags+' bags of feed, '+fNaira(o.amount):kind==='days'?'daily count for '+dLabel(o.date):kind==='sales'?o.crates+' crates to '+o.customer:kind==='expenses'?fNaira(o.amount)+' for '+named(o.category,o.categoryOther)+(expDetail(o)?' ('+expDetail(o)+')':''):fNaira(o.amount)+' from '+named(o.stream,o.streamOther);
 
 /* Record page */
 let recKind='days';
@@ -926,7 +957,7 @@ function renderHistory(){
   if(hView==='sales'){const ss=F2(S.sales);
     h=ss.length?`<table class="ledger htab"><thead><tr><th>Date</th><th>Customer</th><th class="n">Crates</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+ss.map(x=>`<tr><td>${esc(DOW[dow(x.date)]+' '+dLabel(x.date))}<span class=\"hm\"> ${x.date.slice(0,4)}</span></td><td>${esc(x.customer)}</td><td class="n">${num(x.crates)}</td><td class="n">${fNaira(num(x.crates)*num(x.price))}</td><td class="n">${acts('sales',x.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No sales recorded yet.</p>'}
   if(hView==='expenses'){const es=F2(S.expenses);
-    h=es.length?`<table class="ledger htab"><thead><tr><th>Date</th><th>Category</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+es.map(e=>`<tr><td>${esc(DOW[dow(e.date)]+' '+dLabel(e.date))}<span class=\"hm\"> ${e.date.slice(0,4)}</span></td><td>${esc(named(e.category,e.categoryOther))}</td><td class="n">${fNaira(num(e.amount))}</td><td class="n">${acts('expenses',e.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No expenses recorded yet.</p>'}
+    h=es.length?`<table class="ledger htab"><thead><tr><th>Date</th><th>Category</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+es.map(e=>`<tr><td>${esc(DOW[dow(e.date)]+' '+dLabel(e.date))}<span class=\"hm\"> ${e.date.slice(0,4)}</span></td><td>${esc(named(e.category,e.categoryOther))}${expDetail(e)?`<small class="hint" style="display:block">${esc(expDetail(e))}</small>`:''}</td><td class="n">${fNaira(num(e.amount))}</td><td class="n">${acts('expenses',e.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No expenses recorded yet.</p>'}
   if(hView==='feed'){const fs=F2(S.feed);
     h=fs.length?`<table class="ledger htab"><thead><tr><th>Date</th><th class="n">Bags</th><th class="hm">Recorded by</th><th></th></tr></thead><tbody>`+fs.map(f=>`<tr><td>${esc(DOW[dow(f.date)]+' '+dLabel(f.date))}<span class=\"hm\"> ${f.date.slice(0,4)}</span>${f.action==='Bought feed'?' <span class="tag">bought</span>':''}</td><td class="n">${fN(num(f.bags),1)}</td><td class="hm">${esc(f.by||'')}</td><td class="n">${acts('feed',f.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No feed counts yet. Count the bags on Inventory → Feed.</p>'}
   if(hView==='income'){const is=F2(S.income);
@@ -1019,8 +1050,8 @@ $('#hPdf').onclick=async()=>{const all=histList();if(!all.length)return;
     const amt=x=>num(x.crates)*num(x.price),paid=x=>x.paid==null||x.paid===''?amt(x):num(x.paid);
     rows=all.map(x=>[dt(x.date),x.customer||'',named(x.type,x.typeOther),fN(num(x.crates)),fNaira(num(x.price)),fNaira(amt(x)),fNaira(paid(x)),amt(x)-paid(x)>0?fNaira(amt(x)-paid(x)):'',named(x.method,x.methodOther),x.by||'']);
     const A=all.reduce((a,x)=>a+amt(x),0),P=all.reduce((a,x)=>a+paid(x),0);total=['Total','','',fN(sumOf('crates')),'',fNaira(A),fNaira(P),A-P>0?fNaira(A-P):'','','']}
-  else if(hView==='expenses'){cols=[{l:'Date'},{l:'Category',max:150},{l:'Item',max:200},{l:'Quantity',max:90},{l:'Bags',n:1},{l:'Paid to',max:150},{l:'Amount',n:1},{l:'Recorded by',max:110}];
-    rows=all.map(x=>[dt(x.date),named(x.category,x.categoryOther),x.item||'',x.qty||'',nf1(x.bags),x.payee||'',fNaira(num(x.amount)),x.by||'']);total=['Total','','','',sumOf('bags')?fN(sumOf('bags'),1):'','',fNaira(sumOf('amount')),'']}
+  else if(hView==='expenses'){cols=[{l:'Date'},{l:'Category',max:150},{l:'Details',max:300},{l:'Paid to',max:150},{l:'Amount',n:1},{l:'Recorded by',max:110}];
+    rows=all.map(x=>[dt(x.date),named(x.category,x.categoryOther),expDetail(x),x.payee||'',fNaira(num(x.amount)),x.by||'']);total=['Total','','','',fNaira(sumOf('amount')),'']}
   else if(hView==='income'){cols=[{l:'Date'},{l:'Source',max:180},{l:'Quantity',max:120},{l:'Buyer',max:180},{l:'Amount',n:1},{l:'Recorded by',max:120}];
     rows=all.map(x=>[dt(x.date),named(x.stream,x.streamOther),x.qty||'',x.buyer||'',fNaira(num(x.amount)),x.by||'']);total=['Total','','','',fNaira(sumOf('amount')),'']}
   else{cols=[{l:'Date'},{l:'What',max:140},{l:'Bags',n:1},{l:'Remarks',max:320},{l:'Recorded by',max:140}];
