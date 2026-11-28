@@ -257,7 +257,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
   <div id="invBirds" hidden>
   <div id="bdBanner"></div>
   <div class="kpis" id="bdKpis"></div>
-  <div class="card"><div class="ch"><div><h3>Birds on the farm</h3><p class="note">Birds at the end of each day. Dots are head counts.</p></div>
+  <div class="card"><div class="ch"><div><h3>Birds on the farm</h3><p class="note">Birds at the end of each day. Dots are head counts. The dashed part, before the first count, is worked out backwards from the deaths and sales recorded.</p></div>
     <div class="cbtns"><select class="sm" id="bdRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select><button class="btn sec" type="button" id="btnBirdOut">Remove birds</button><button class="btn" type="button" id="btnBirdCount">Count the birds</button></div></div>
     <div class="fig sm"><canvas id="cBirds"></canvas></div>
     <p class="note" style="margin-top:10px">Birds bought are recorded as an <a href="#record" data-goto="expenses">Expense</a> (category Birds). Deaths go in the <a href="#record" data-goto="days">Daily count</a>. Old birds sold go in <a href="#record" data-goto="income">Other income</a> (Spent layers). Use Remove birds for any that were culled, eaten, given away or went missing.</p></div>
@@ -1138,8 +1138,15 @@ function birdLedger(){
   for(const i of S.income)if(i.stream==='Spent layers (old birds)'&&num(i.birdsN))g(i.date).sold+=num(i.birdsN);
   for(const b of S.birds){const a=g(b.date);if(b.action==='Counted')a.count=num(b.n);else if(b.action==='Removed'){a.out+=num(b.n);a.why.push(named(b.reason,b.reasonOther))}}
   const firstCount=[...ev.entries()].filter(([,a])=>a.count!=null||a.buy).map(([d])=>d).sort()[0];if(!firstCount)return[];
+  // before the first head count, work backwards from it: earlier = later + died + sold + removed − bought
+  const fc=[...ev.entries()].filter(([,a])=>a.count!=null).map(([d])=>d).sort()[0],back=[];
+  const first=[...S.days.keys(),...ev.keys()].filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort()[0];
+  if(fc&&first&&first<fc){const z={buy:0,died:0,sold:0,out:0,count:null,why:[]};const a0=ev.get(fc);let close=Math.max(0,a0.count-a0.buy+a0.died+a0.sold+a0.out);
+    for(let d=addD(D(fc),-1);iso(d)>=first;d=addD(d,-1)){const k=iso(d),a=ev.get(k)||z,open=Math.max(0,close-a.buy+a.died+a.sold+a.out);
+      back.push({date:k,open,buy:a.buy,died:a.died,sold:a.sold,out:a.out,why:a.why,expected:close,count:null,diff:null,close,back:1});close=open}
+    back.reverse()}
   const dates=[...ev.keys()].filter(d=>d>=firstCount).sort(),end=[dates.at(-1),today()].sort().at(-1);
-  let d=D(firstCount),bal=0;const out=[];
+  const start=fc&&back.length?fc:firstCount;let d=D(start),bal=back.length?back.at(-1).close:0;const out=back;
   while(iso(d)<=end){const k=iso(d),a=ev.get(k)||{buy:0,died:0,sold:0,out:0,count:null,why:[]},open=bal;
     bal=Math.max(0,bal+a.buy-a.died-a.sold-a.out);const expected=bal;let diff=null;if(a.count!=null){diff=a.count-bal;bal=a.count}
     out.push({date:k,open,buy:a.buy,died:a.died,sold:a.sold,out:a.out,why:a.why,expected,count:a.count,diff,close:bal});d=addD(d,1)}
@@ -1161,9 +1168,9 @@ function renderBirds(rows){
     {l:'Lay rate, last 7 days',v:lay!=null?lay.toFixed(1)+'%':'–',n:lay!=null?'Eggs per bird per day':'Needs daily counts this week'}];
   $('#bdKpis').innerHTML=k.map(x=>`<div class="kpi"><div class="kh"><span class="l">${esc(x.l)}</span>${x.c?`<span class="chg ${x.c[0]}">${esc(x.c[1])}</span>`:''}</div><span class="v">${esc(x.v)}</span>${x.n?`<span class="note">${esc(x.n)}</span>`:''}</div>`).join('');
   const rg=$('#bdRange').value,cut=rg==='all'?'':iso(addD(D(today()),-(+rg)+1)),V=L.filter(r=>r.date>=cut);
-  mk('cBirds',{type:'line',data:{labels:V.map(r=>dLabel(r.date)),datasets:[{label:'Birds',data:V.map(r=>r.close),borderColor:'#00aeef',backgroundColor:grad('#00aeef'),fill:true,tension:.25,borderWidth:2.5,
+  mk('cBirds',{type:'line',data:{labels:V.map(r=>dLabel(r.date)),datasets:[{label:'Birds',yAxisID:'y0',data:V.map(r=>r.close),borderColor:'#00aeef',backgroundColor:grad('#00aeef'),fill:true,tension:.25,borderWidth:2.5,segment:{borderDash:c=>V[c.p1DataIndex]?.back?[6,5]:undefined},
     pointRadius:V.map(r=>r.count!=null?5:0),pointBackgroundColor:'#f26b21',pointBorderColor:'#f26b21'}]},
-    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const r=V[c.dataIndex];return ` ${fN(c.raw)} birds`+(r.count!=null?' (counted)':'')},afterLabel:c=>{const r=V[c.dataIndex],a=[];if(r.buy)a.push('+'+fN(r.buy)+' bought');if(r.died)a.push('−'+fN(r.died)+' died');if(r.sold)a.push('−'+fN(r.sold)+' sold');if(r.out)a.push('−'+fN(r.out)+' removed');return a.join(', ')}}}},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const r=V[c.dataIndex];return ` ${fN(c.raw)} birds`+(r.count!=null?' (counted)':r.back?' (worked back from the first count)':'')},afterLabel:c=>{const r=V[c.dataIndex],a=[];if(r.buy)a.push('+'+fN(r.buy)+' bought');if(r.died)a.push('−'+fN(r.died)+' died');if(r.sold)a.push('−'+fN(r.sold)+' sold');if(r.out)a.push('−'+fN(r.out)+' removed');return a.join(', ')}}}},
     scales:{x:xAxis(false),...axesFor(['birds'],false,false)}}});
   $('#bdTab').innerHTML=bdLedger(L,7)}
 $('#bdRange').onchange=()=>render();$('#bdMore').onclick=()=>ledgerPop('birds');
