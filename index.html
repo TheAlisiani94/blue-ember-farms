@@ -54,7 +54,7 @@ section[data-v]{display:none}section.on{display:block;animation:in .25s ease}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
 .kpi .l{font-size:13px;color:var(--mute);font-weight:500}
 .kpi .v{font:800 clamp(22px,2.4vw,28px)/1.15 Montserrat,sans-serif;overflow-wrap:anywhere}
-.kpi .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.kpi .kh{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:24px}.kpi .kh .chg{flex:none}.kpi .note{margin:0;line-height:1.35}.kpi .ksp{margin-top:auto;padding-top:4px}
 .kpi svg{width:90px;height:30px;flex:none}
 .chg{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .chg.up{background:color-mix(in srgb,var(--grn) 14%,transparent);color:var(--grn)}.chg.dn{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}.chg.nt{background:var(--soft);color:var(--mute)}
@@ -177,7 +177,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 @media(max-width:1000px){#menuBtn{display:grid}.tright{margin-left:auto}
  nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:2px;margin:0;padding:10px max(3vw,12px) 14px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 16px 30px rgba(0,0,0,.15)}
  nav.open{display:flex}nav a{padding:13px 14px;border-radius:12px;font-size:16px;color:var(--ink)}nav svg{display:block;color:var(--blueD)}nav a.on svg{color:#fff}}
-@media(max-width:720px){.logo img.full{display:none}.logo .ic{display:block;height:38px}main{padding-top:16px}.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:12px}.kpi svg{display:none}
+@media(max-width:720px){.logo img.full{display:none}.logo .ic{display:block;height:38px}main{padding-top:16px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px 12px;gap:2px}.kpi .ksp{display:none}.kpi .l{font-size:12px}.kpi .v{font-size:20px}.kpi .note{font-size:12px}.kpi .chg{font-size:11px;padding:2px 6px}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -462,7 +462,7 @@ function renderOverview(rows){
     {l:'In store at the end',v:endInv?fN(Math.floor(endInv.close/EGG))+' crates':'–',full:endInv?stockTxt(endInv.close):'',n:lc?'Last counted '+dLabel(lc.date):'Estimate, never counted'}]:[];
   const sp=a=>{if(!a||a.length<2)return'';const mx=Math.max(...a),mn=Math.min(...a),r=mx-mn||1;return `<svg viewBox="0 0 90 30" aria-hidden="true"><polyline fill="none" stroke="#00aeef" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${a.map((v,i)=>`${(i/(a.length-1)*86+2).toFixed(1)},${(27-(v-mn)/r*24).toFixed(1)}`).join(' ')}"/></svg>`};
   const chip=x=>{if(x.c==null||!isFinite(x.c))return'<span></span>';const good=x.bad?x.c<=0:x.c>=0;return `<span class="chg ${good?'up':'dn'}" title="Average per recorded day, compared with the ${len} days before">${x.c>=0?'▲':'▼'} ${Math.abs(x.c).toFixed(1)}${x.pp?' pts':'%'}</span>`};
-  $('#kpis').innerHTML=k.length?k.map(x=>`<div class="kpi"><span class="l">${esc(x.l)}</span><span class="v" title="${esc(x.full||x.v)}">${esc(x.v)}</span><span class="note">${esc(x.n||'')}</span><div class="row">${chip(x)}${sp(x.sp)}</div></div>`).join(''):'<div class="banner">No records in these dates. Pick another time range.</div>';
+  $('#kpis').innerHTML=k.length?k.map(x=>`<div class="kpi"><div class="kh"><span class="l">${esc(x.l)}</span>${chip(x)}</div><span class="v" title="${esc(x.full||x.v)}">${esc(x.v)}</span>${x.n?`<span class="note">${esc(x.n)}</span>`:''}${sp(x.sp)?`<div class="ksp">${sp(x.sp)}</div>`:''}</div>`).join(''):'<div class="banner">No records in these dates. Pick another time range.</div>';
   /* main chart uses the same dates */
   const gs=group(cur,OV.by),labels=gs.map(g=>gLabel(OV.by,g.k));
   const units=[...new Set(OV.met.map(k=>M[k].u))];
