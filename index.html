@@ -19,7 +19,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body.locked main,body.locked nav,body.locked #userBox{visibility:hidden}#login{background:var(--app)}
+body.locked main,body.locked nav,body.locked .tright{visibility:hidden}#login{background:var(--app)}
 body{margin:0;background:var(--app);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:var(--blueD)}
 h1,h2,h3{font-family:Montserrat,Inter,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
@@ -28,8 +28,16 @@ h1{font-size:clamp(24px,3.4vw,34px);font-weight:800}h2{font-size:clamp(22px,3vw,
 .logo{flex:none;display:flex;align-items:center;border-radius:10px;padding:2px 6px}
 .logo img{height:58px;width:auto;display:block}.logo .ic{display:none}
 :root[data-theme=dark] .logo{background:#fff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{background:#fff}}
-nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}nav::-webkit-scrollbar{display:none}
-nav a{flex:none;padding:9px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+nav{display:flex;gap:2px;margin-left:auto;align-items:center}
+nav svg{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tright{display:flex;align-items:center;gap:8px;flex:none}
+.iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.iconbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.avatar{background:var(--blue);border-color:var(--blue);color:#fff;font:700 16px Montserrat,Inter,sans-serif}
+#userBox{position:relative}
+.umenu{position:absolute;right:0;top:52px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:14px 16px;min-width:240px;z-index:30;overflow-wrap:anywhere}
+#menuBtn{display:none}
+nav a{flex:none;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
 nav a:hover{background:var(--soft);color:var(--ink)}nav a.on{background:var(--blue);color:#fff}
 main{max-width:1240px;margin:0 auto;padding:22px max(3vw,12px) 60px}
 section[data-v]{display:none}section.on{display:block;animation:in .25s ease}
@@ -160,6 +168,9 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .sheet{background:var(--card);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 @media(min-width:700px){.modal{align-items:center}.sheet{border-radius:20px}}
 .sheet .fgrid{grid-template-columns:1fr}.sheet .fgrp{box-shadow:none}.sheet .grp{grid-template-columns:1fr;gap:8px}.sheet .grp .fg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.sheet .acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+@media(max-width:1000px){#menuBtn{display:grid}.tright{margin-left:auto}
+ nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:2px;margin:0;padding:10px max(3vw,12px) 14px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 16px 30px rgba(0,0,0,.15)}
+ nav.open{display:flex}nav a{padding:13px 14px;border-radius:12px;font-size:16px;color:var(--ink)}nav svg{display:block;color:var(--blueD)}nav a.on svg{color:#fff}}
 @media(max-width:720px){.logo img.full{display:none}.logo .ic{display:block;height:38px}main{padding-top:16px}.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:12px}.kpi svg{display:none}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -168,8 +179,12 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <body>
 <header class="top">
   <a class="logo" href="#overview" aria-label="Blue Ember Farms home"><img class="full" src="lockup.png" alt="Blue Ember Farms"><img class="ic" src="icon.png" alt=""></a>
-  <nav id="nav"><a href="#overview">Overview</a><a href="#record">Record</a><a href="#inventory">Inventory</a><a href="#charts">Charts</a><a href="#growth">Growth</a><a href="#customers">Customers</a><a href="#money">Money</a><a href="#history">History</a></nav>
-  <div id="userBox" hidden style="display:flex;align-items:center;gap:8px;flex:none"><span class="note" id="userName"></span><button class="rowbtn" id="signOut" type="button">Sign out</button></div>
+  <nav id="nav" aria-label="Main"><a href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 21h8v-6H3z"/></svg><span>Overview</span></a><a href="#record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Record</span></a><a href="#inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span>Inventory</span></a><a href="#charts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Charts</span></a><a href="#growth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Growth</span></a><a href="#customers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-2.6-1.6-4.7-4-5.6"/></svg><span>Customers</span></a><a href="#money"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/></svg><span>Money</span></a><a href="#history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>History</span></a></nav>
+  <div class="tright">
+    <div id="userBox" hidden><button class="iconbtn avatar" id="avatar" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Account"></button>
+      <div class="umenu" id="userMenu" hidden><div class="note">Signed in as</div><strong id="userName"></strong><button class="btn sec" id="signOut" type="button" style="width:100%;margin-top:12px">Sign out</button></div></div>
+    <button class="iconbtn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
 </header>
 <main>
 <div id="status" class="banner" hidden></div>
@@ -895,6 +910,12 @@ function route(){const v=(location.hash||'#overview').slice(1);view=$$('section[
   $$('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===view));$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view));
   $('#nav a.on')?.scrollIntoView({block:'nearest',inline:'nearest'});render()}
 addEventListener('hashchange',route);
+const nv=$('#nav'),mb=$('#menuBtn'),um=$('#userMenu'),av=$('#avatar');
+const closeMenus=()=>{nv.classList.remove('open');mb.setAttribute('aria-expanded','false');um.hidden=true;av.setAttribute('aria-expanded','false')};
+mb.onclick=e=>{e.stopPropagation();const o=!nv.classList.contains('open');closeMenus();nv.classList.toggle('open',o);mb.setAttribute('aria-expanded',o)};
+av.onclick=e=>{e.stopPropagation();const o=um.hidden;closeMenus();um.hidden=!o;av.setAttribute('aria-expanded',o)};
+nv.addEventListener('click',e=>{if(e.target.closest('a'))closeMenus()});um.addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('click',closeMenus);addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
 bindSeg('#gPer',d=>{gP=d.p;render()});bindSeg('#gMet',d=>{gM=d.m;render()});bindSeg('#cPer',d=>{cDays=+d.d;render()});
 
 /* ---------- connect ---------- */
@@ -911,7 +932,7 @@ async function connectFirebase(){
   try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
   const auth=firebase.auth();
   USER=await new Promise(r=>{const un=auth.onAuthStateChanged(u=>{if(u){un();r(u)}else{clearTimeout(timer);status('');document.body.classList.add('locked');$('#login').hidden=false}})});
-  $('#login').hidden=true;document.body.classList.remove('locked');$('#userBox').hidden=false;$('#userName').textContent=USER.displayName||USER.email;
+  $('#login').hidden=true;document.body.classList.remove('locked');$('#userBox').hidden=false;$('#userName').textContent=USER.displayName||USER.email;$('#avatar').textContent=(USER.displayName||USER.email||'?').trim()[0].toUpperCase();
   $('#signOut').onclick=()=>auth.signOut().then(()=>location.reload());
   return {collection:n=>fs.collection(n),doc:p=>fs.doc(p),batch:()=>fs.batch(),fs};
 }
