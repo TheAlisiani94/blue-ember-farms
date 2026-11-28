@@ -168,7 +168,10 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .modal[hidden]{display:none}
 .sheet{background:var(--card);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 @media(min-width:700px){.modal{align-items:center}.sheet{border-radius:20px}}
-.sheet .fgrid{grid-template-columns:1fr}.sheet .fgrp{box-shadow:none}.sheet .grp{grid-template-columns:1fr;gap:8px}.sheet .grp .fg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.sheet .acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+.sheet .fgrid{grid-template-columns:1fr}.sheet .fgrp{box-shadow:none}.sheet .grp{grid-template-columns:1fr;gap:8px}.sheet .grp .fg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.ledger td,.ledger th{padding:8px 6px}@media(max-width:600px){.ledger .hm{display:none}.ledger{font-size:13px}}
+.cbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cbtns .btn{min-height:38px;padding:8px 14px;font-size:14px}
+.sheet.wide{width:min(1000px,100%)}
+.sheet .acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
 @media(max-width:1000px){#menuBtn{display:grid}.tright{margin-left:auto}
  nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:2px;margin:0;padding:10px max(3vw,12px) 14px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 16px 30px rgba(0,0,0,.15)}
  nav.open{display:flex}nav a{padding:13px 14px;border-radius:12px;font-size:16px;color:var(--ink)}nav svg{display:block;color:var(--blueD)}nav a.on svg{color:#fff}}
@@ -229,38 +232,23 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
   <div id="invEggs">
   <div id="invBanner"></div>
   <div class="kpis" id="invKpis"></div>
-  <div class="grid2" style="margin-bottom:16px">
-    <div class="card"><div class="ch"><div><h3>Stock in the store</h3><p class="note">Crates at the end of each day. Dots are physical counts.</p></div>
-      <select class="sm" id="invRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select></div>
-      <div class="fig sm"><canvas id="cInv"></canvas></div></div>
-    <div class="card"><h3>Count the store</h3><p class="note">Count the crates in the store, ideally every Saturday. The count replaces the estimate, and any difference shows below.</p>
-      <form id="fCount" style="margin-top:12px"><fieldset><div class="fg"><label>Date<input type="date" name="date" required></label><label>Full crates counted<input type="number" name="store" min="0" step="1" inputmode="numeric" required></label><label>Loose eggs counted<input type="number" name="storePcs" min="0" max="29" step="1" inputmode="numeric"></label></div></fieldset>
-      <div><button class="btn" type="submit">Save count</button><div class="msg"></div></div></form></div>
-  </div>
-  <div class="card scroll"><div class="ch"><div><h3>Stock ledger</h3><p class="note">Opening + collected − sold − cracked = expected. Where a count was made, the difference shows.</p></div>
-    <select class="sm" id="invRows" aria-label="Rows"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="9999">All</option></select></div>
-    <table id="invTab" class="stack"></table></div>
+  <div class="card"><div class="ch"><div><h3>Stock in the store</h3><p class="note">Crates at the end of each day. Dots are physical counts.</p></div>
+    <div class="cbtns"><select class="sm" id="invRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select><button class="btn" type="button" id="btnCount">Count the store</button></div></div>
+    <div class="fig sm"><canvas id="cInv"></canvas></div></div>
+  <div class="card"><div class="ch"><div><h3>Last 7 days</h3><p class="note">Start + collected − sold − cracked = expected. Figures are crates, with any loose eggs after the +.</p></div>
+    <button class="btn sec" type="button" id="invMore">See more</button></div>
+    <div class="scroll"><table id="invTab" class="ledger"></table></div></div>
   </div>
   <div id="invFeed" hidden>
   <div id="fdBanner"></div>
   <div class="kpis" id="fdKpis"></div>
-  <div class="grid2" style="margin-bottom:16px">
-    <div class="card"><div class="ch"><div><h3>Feed in stock</h3><p class="note">Bags at the end of each day. Dots are physical counts; the dashed line is the reorder level.</p></div>
-      <select class="sm" id="fdRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select></div>
-      <div class="fig sm"><canvas id="cFeed"></canvas></div></div>
-    <div class="card"><h3>Count the feed</h3><p class="note">Count the bags in the store to confirm or correct the figure. The count replaces the estimate, and any difference shows in the ledger.</p>
-      <div id="feedCountForm" style="margin-top:12px"></div>
-      <p class="note" style="margin-top:6px">Feed bought is recorded as an <a href="#record" data-goto="expenses">Expense</a> (category Feed). Bags used each day go in the <a href="#record" data-goto="days">Daily count</a>.</p></div>
-  </div>
-  <div class="card" style="margin-bottom:16px"><h3>Feed settings</h3><p class="note">Used to work out the reorder date and grams of feed per bird.</p>
-      <form id="fFeedSet" style="margin-top:12px;flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:12px"><fieldset style="flex:1 1 320px"><div class="fg">
-        <label class="fld">Reorder when feed will last fewer than<div class="num"><input type="number" name="reorderDays" min="1" step="1" inputmode="numeric" required><i>days</i></div></label>
-        <label class="fld">Weight of one bag<div class="num"><input type="number" name="bagKg" min="1" step="0.5" inputmode="decimal" required><i>kg</i></div></label>
-      </div></fieldset><div><button class="btn sec" type="submit">Save settings</button><div class="msg"></div></div></form>
-</div>
-  <div class="card scroll"><div class="ch"><div><h3>Feed ledger</h3><p class="note">Start + bought − used = expected bags. Where a count was made, the difference shows.</p></div>
-    <select class="sm" id="fdRows" aria-label="Rows"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="9999">All</option></select></div>
-    <table id="fdTab" class="stack"></table></div>
+  <div class="card"><div class="ch"><div><h3>Feed in stock</h3><p class="note">Bags at the end of each day. Dots are physical counts; the dashed line is the reorder level.</p></div>
+    <div class="cbtns"><select class="sm" id="fdRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select><button class="btn sec" type="button" id="btnFeedSet">Settings</button><button class="btn" type="button" id="btnFeedCount">Count the feed</button></div></div>
+    <div class="fig sm"><canvas id="cFeed"></canvas></div>
+    <p class="note" style="margin-top:10px">Feed bought is recorded as an <a href="#record" data-goto="expenses">Expense</a> (category Feed). Bags used each day go in the <a href="#record" data-goto="days">Daily count</a>.</p></div>
+  <div class="card"><div class="ch"><div><h3>Last 7 days</h3><p class="note">Start + bought − used = expected bags.</p></div>
+    <button class="btn sec" type="button" id="fdMore">See more</button></div>
+    <div class="scroll"><table id="fdTab" class="ledger"></table></div></div>
   </div>
 </section>
 
@@ -663,6 +651,7 @@ const F={
    ['item','Item','text',0,'Details'],['qty','Quantity','text',0,'Details'],['payee','Paid to','text',0,'Details'],['by','Your name','text',1,'Sign off']],
  income:[['date','Date','date',1,'Date'],['stream','Source','sel',0,'Income'],['streamOther','What was sold?','other',0,'Income'],['amount','Amount','money',1,'Income'],
    ['qty','Quantity','text',0,'Details'],['buyer','Buyer','text',0,'Details'],['by','Your name','text',1,'Sign off']],
+ storecount:[['date','Date','date',1,'Date'],['store','Full crates counted','int',1,'Store count','crates'],['storePcs','Loose eggs counted','int',0,'Store count','eggs'],['by','Your name','text',1,'Sign off']],
  feed:[['date','Date','date',1,'Date'],['bags','Bags counted','dec',1,'Feed count','bags'],['remarks','Remarks','text',0,'Sign off'],['by','Your name','text',1,'Sign off']]};
 const MORE={feed:['More'],days:['Birds','Store count','Remarks'],sales:['Details'],expenses:['Details'],income:['Details']};
 const MORENOTE={feed:'supplier, remarks',days:'birds, store count, remarks',sales:'amount paid, egg grade, phone',expenses:'item, quantity, who was paid',income:'quantity, buyer'};
@@ -753,7 +742,7 @@ function openEdit(kind,id){
       guard(async()=>{await db.doc(kind+'/'+id).delete();logAct('Deleted '+describe(kind,x),myName());closeEdit()},f.querySelector('.msg'))}});
   $('#modal').hidden=false;setTimeout(()=>f.querySelector('input:not([readonly]),select')?.focus(),30);
 }
-function closeEdit(){$('#modal').hidden=true;editing=null}
+function closeEdit(){$('#modal').hidden=true;$('#modal .sheet').classList.remove('wide');editing=null}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeEdit()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeEdit()});
 
@@ -808,7 +797,7 @@ function renderInventory(rows){
   const cur=rows.at(-1),iv=cur.inv,lc=[...rows].reverse().find(r=>r.inv.count!=null);
   const wk=iso(monday(D(cur.date))),tw=rows.filter(r=>r.date>=wk),l14=rows.slice(-14);
   const pace=l14.reduce((a,r)=>a+r.sold,0)/Math.max(1,l14.length);
-  $('#invBanner').innerHTML=lc?'':'<div class="banner">The store has never been counted, so these are estimates that started from zero on the first record. Count the store once (below) to set the real figure.</div>';
+  $('#invBanner').innerHTML=lc?'':'<div class="banner">The store has never been counted, so these are estimates that started from zero on the first record. Tap Count the store to set the real figure.</div>';
   const k=[{l:'In store now',v:stockTxt(iv.close),n:lc?(lc.date===cur.date?'Counted '+dLabel(lc.date):'Expected. Last counted '+dLabel(lc.date)):'Estimate, never counted'},
     {l:'Collected this week',v:fN(tw.reduce((a,r)=>a+r.collected,0))+' crates',n:'Since Monday '+dLabel(wk)},
     {l:'Sold this week',v:fN(tw.reduce((a,r)=>a+r.sold,0))+' crates',n:'Since Monday '+dLabel(wk)},
@@ -823,17 +812,35 @@ function renderInventory(rows){
     {label:'Sold',data:sub.map(r=>r.sold),backgroundColor:'#f26b2188',borderRadius:4,maxBarThickness:10,order:1}]},
     options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.datasetIndex?fN(c.raw)+' crates':stockTxt(c.raw*EGG)}`,afterBody:it=>{const r=sub[it[0].dataIndex];return r.inv.count!=null?'Counted that day'+(r.inv.diff?` (${r.inv.diff>0?'+':''}${sc(r.inv.diff)} vs expected)`:''):''}}}},
       scales:{x:xAxis(false),...axesFor(['crates'],false)}}});
-  const n=+$('#invRows').value,lr=rows.slice(-n).reverse();
-  $('#invTab').innerHTML=`<thead><tr><th>Date</th><th class="n">Start</th><th class="n">+ Collected</th><th class="n">− Sold</th><th class="n">− Cracked</th><th class="n">Expected</th><th class="n">Counted</th><th class="n">Difference</th></tr></thead><tbody>`+
-    lr.map(r=>{const v=r.inv;return `<tr><td>${esc(dd(r.date))}</td><td class="n">${sc(v.open)}</td><td class="n">${v.inE?sc(v.inE):''}</td><td class="n">${v.outE?sc(v.outE):''}</td><td class="n">${v.lostE?sc(v.lostE):''}</td><td class="n"><strong>${sc(v.expected)}</strong></td><td class="n">${v.count!=null?sc(v.count):''}</td><td class="n ${v.diff<0?'dn':v.diff>0?'up':''}">${v.diff!=null?(v.diff>0?'+':'')+sc(v.diff):''}</td></tr>`}).join('')+'</tbody>'+
-    '<caption class="note" style="caption-side:bottom;text-align:left;padding-top:10px">Figures are crates, with any loose eggs after the +.</caption>';
+  $('#invTab').innerHTML=invLedger(rows,7);
 }
-$('#invRange').onchange=()=>render();$('#invRows').onchange=()=>render();
-$('#fCount').date.value=today();
-$('#fCount').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg');guard(async()=>{
-  const d=f.date.value,x={...(S.days.get(d)||{}),date:d,store:Number(f.store.value)};const p=f.storePcs.value.trim();if(p!=='')x.storePcs=Number(p);else delete x.storePcs;
-  x.by=myName()||x.by||'';stamp(x);await db.doc('days/'+d).set(x);logAct('Counted the egg store: '+stockTxt(x.store*EGG+num(x.storePcs))+' on '+dLabel(d),x.by);say(m,'Saved: '+stockTxt(x.store*EGG+num(x.storePcs))+' counted on '+dLabel(d)+'.');f.store.value='';f.storePcs.value=''},m)});
-
+$('#invRange').onchange=()=>render();
+function invLedger(rows,n){const lr=rows.slice(-n).reverse();
+  return `<thead><tr><th>Date</th><th class="n hm">Start</th><th class="n">+ Collected</th><th class="n">− Sold</th><th class="n hm">− Cracked</th><th class="n">Expected</th><th class="n hm">Counted</th><th class="n">Diff.</th></tr></thead><tbody>`+
+    lr.map(r=>{const v=r.inv;return `<tr><td style="white-space:nowrap">${esc(DOW[dow(r.date)]+' '+dLabel(r.date))}</td><td class="n hm">${sc(v.open)}</td><td class="n">${v.inE?sc(v.inE):''}</td><td class="n">${v.outE?sc(v.outE):''}</td><td class="n hm">${v.lostE?v.lostE+' eggs':''}</td><td class="n"><strong>${sc(v.expected)}</strong></td><td class="n hm">${v.count!=null?sc(v.count):''}</td><td class="n ${v.diff<0?'dn':v.diff>0?'up':''}">${v.diff!=null?(v.diff>0?'+':'')+sc(v.diff):''}</td></tr>`}).join('')+'</tbody>'}
+function fdLedger(L2,n){const lr=L2.slice(-n).reverse();
+  return `<thead><tr><th>Date</th><th class="n hm">Start</th><th class="n">+ Bought</th><th class="n">− Used</th><th class="n">Expected</th><th class="n hm">Counted</th><th class="n">Diff.</th></tr></thead><tbody>`+
+    lr.map(r=>`<tr><td style="white-space:nowrap">${esc(DOW[dow(r.date)]+' '+dLabel(r.date))}</td><td class="n hm">${fN(r.open,1)}</td><td class="n">${r.buy?fN(r.buy,1):''}</td><td class="n">${r.used!=null?fN(r.used,1):''}</td><td class="n"><strong>${fN(r.expected,1)}</strong></td><td class="n hm">${r.count!=null?fN(r.count,1):''}</td><td class="n ${r.diff<0?'dn':r.diff>0?'up':''}">${r.diff!=null?(r.diff>0?'+':'')+fN(r.diff,1):''}</td></tr>`).join('')+'</tbody>'}
+function openPop(title,note,html,wide){$('#mTitle').textContent=title;$('#mNote').textContent=note||'';$('#mForm').innerHTML=html;$('#modal').querySelector('.sheet').classList.toggle('wide',!!wide);$('#modal').hidden=false}
+function ledgerPop(kind){const sel=`<select class="sm" id="ledN" aria-label="Rows"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="9999">All records</option></select>`;
+  openPop(kind==='eggs'?'Egg stock ledger':'Feed ledger',kind==='eggs'?'Start + collected − sold − cracked = expected. Crates, with loose eggs after the +.':'Start + bought − used = expected bags.',
+    `<div style="margin-bottom:10px">${sel}</div><div class="scroll" style="max-height:60vh;overflow:auto"><table id="ledT" class="ledger"></table></div><div class="acts"><span></span><button type="button" class="btn sec" id="ledClose">Close</button></div>`,true);
+  const draw=()=>{const n=+$('#ledN').value;$('#ledT').innerHTML=kind==='eggs'?invLedger(facts(),n):fdLedger(feedLedger(),n)};$('#ledN').onchange=draw;$('#ledClose').onclick=closeEdit;draw()}
+$('#invMore').onclick=()=>ledgerPop('eggs');$('#fdMore').onclick=()=>ledgerPop('feed');
+function formPop(kind,title,note,saveLabel,onSave){openPop(title,note,formHTML(kind,null,'fPop'));const f=$('#fPop');wireOther(f);
+  f.querySelector('[data-acts]').innerHTML=`<div class="msg" style="margin:0 0 6px"></div><div class="acts" style="margin-top:4px"><span></span><span style="display:flex;gap:8px"><button type="button" class="btn sec" data-a="close">Cancel</button><button class="btn" type="submit">${esc(saveLabel)}</button></span></div>`;
+  f.querySelector('[data-a=close]').onclick=closeEdit;
+  f.addEventListener('submit',e=>{e.preventDefault();const m=f.querySelector('.msg');guard(async()=>{const o=readForm(f);saveName(o.by);await onSave(o);closeEdit()},m)});setTimeout(()=>f.querySelector('input[type=number]')?.focus(),40)}
+$('#btnCount').onclick=()=>formPop('storecount','Count the store','Count the crates in the store, ideally every Saturday. The count replaces the estimate, and any difference shows in the ledger.','Save count',async o=>{
+  const d=o.date,x={...(S.days.get(d)||{}),date:d,store:o.store,by:o.by};if(o.storePcs!=null)x.storePcs=o.storePcs;else delete x.storePcs;
+  stamp(x);await db.doc('days/'+d).set(x);logAct('Counted the egg store: '+stockTxt(x.store*EGG+num(x.storePcs))+' on '+dLabel(d),x.by)});
+$('#btnFeedCount').onclick=()=>formPop('feed','Count the feed','Count the bags in the store. The count replaces the estimate, and any difference shows in the ledger.','Save feed count',async o=>{
+  stamp(o);await db.collection('feed').add(o);logAct('Counted the feed: '+fN(o.bags,1)+' bags on '+dLabel(o.date),o.by)});
+$('#btnFeedSet').onclick=()=>{openPop('Feed settings','Used to work out the reorder date and grams of feed per bird.',`<form id="fFeedSet" class="rf"><div class="fgrid"><section class="fgrp"><div class="rows">
+  <label class="row"><span class="rl">Reorder when feed will last fewer than</span><span class="rv"><input type="number" name="reorderDays" min="1" step="1" inputmode="numeric" required value="${S.fset.reorderDays}"><i>days</i></span></label>
+  <label class="row"><span class="rl">Weight of one bag</span><span class="rv"><input type="number" name="bagKg" min="1" step="0.5" inputmode="decimal" required value="${S.fset.bagKg}"><i>kg</i></span></label></div></section></div>
+  <div class="msg"></div><div class="acts"><span></span><span style="display:flex;gap:8px"><button type="button" class="btn sec" id="fsClose">Cancel</button><button class="btn" type="submit">Save settings</button></span></div></form>`);
+  $('#fsClose').onclick=closeEdit;$('#fFeedSet').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg');guard(async()=>{await db.doc('settings/feed').set({reorderDays:Number(f.reorderDays.value),bagKg:Number(f.bagKg.value)});closeEdit()},m)})};
 
 /* ---------- feed inventory ---------- */
 let invView='eggs';
@@ -851,10 +858,8 @@ function feedLedger(){
     out.push({date:k,open,buy:e.buy,cost:e.cost,used:u,expected,count:e.count,diff,close:bal});d=addD(d,1)}
   return out}
 function renderFeed(){
-  showFeedCount();
-  const L2=feedLedger(),F2=$('#fFeedSet');
-  if(document.activeElement?.form!==F2){F2.reorderDays.value=S.fset.reorderDays;F2.bagKg.value=S.fset.bagKg}
-  if(!L2.length){$('#fdBanner').innerHTML='<div class="banner">No feed records yet. Count the bags in the store with the form below. Then record feed bought as an Expense, and bags used in each Daily count.</div>';$('#fdKpis').innerHTML='';$('#fdTab').innerHTML='';charts.cFeed?.destroy();return}
+  const L2=feedLedger();
+  if(!L2.length){$('#fdBanner').innerHTML='<div class="banner">No feed records yet. Tap Count the feed to record the bags in the store. Then record feed bought as an Expense, and bags used in each Daily count.</div>';$('#fdKpis').innerHTML='';$('#fdTab').innerHTML='';charts.cFeed?.destroy();return}
   const cur=L2.at(-1),counted=L2.some(r=>r.count!=null),last14=L2.slice(-14).filter(r=>r.used!=null);
   const pace=last14.length?last14.reduce((a,r)=>a+r.used,0)/last14.length:0;
   const left=pace?cur.close/pace:null,orderIn=left!=null?left-S.fset.reorderDays:null;
@@ -864,7 +869,7 @@ function renderFeed(){
   const birds=[...S.days.values()].filter(d=>d.birds).sort((a,b)=>a.date<b.date?1:-1)[0]?.birds;
   const crates=recent.reduce((a,d)=>a+num(d.collected),0),bagsUsed=recent.reduce((a,d)=>a+num(d.feed),0);
   const status=left==null?['nt','No usage recorded yet']:orderIn<=0?['dn','Order now']:orderIn<=3?['dn','Order soon']:['up','Stock is fine'];
-  $('#fdBanner').innerHTML=counted?'':'<div class="banner">The feed has never been counted, so the stock is an estimate starting from zero. Count the bags in the store and save it below.</div>';
+  $('#fdBanner').innerHTML=counted?'':'<div class="banner">The feed has never been counted, so the stock is an estimate starting from zero. Tap Count the feed to record the bags in the store.</div>';
   const k=[{l:'Feed in stock now',v:fN(cur.close,1)+' bags',n:counted?'Expected from the last count':'Estimate',c:status},
     {l:'Used per day',v:pace?fN(pace,1)+' bags':'–',n:last14.length?'Average of the last '+last14.length+' days recorded':'Record feed used in the Daily count'},
     {l:'Feed will last',v:left!=null?fN(Math.max(0,left),1)+' days':'–',n:left!=null?'At the current rate of use':''},
@@ -880,16 +885,9 @@ function renderFeed(){
     {label:'Used',data:sub.map(r=>r.used),backgroundColor:'#7a869166',borderRadius:4,maxBarThickness:10,order:1},
     {label:'Bought',data:sub.map(r=>r.buy||null),backgroundColor:'#00aeef',borderRadius:4,maxBarThickness:10,order:1}]},
     options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>c.raw==null?null:` ${c.dataset.label}: ${fN(c.raw,1)} bags`}}},scales:{x:xAxis(false),...axesFor(['bags'],false)}}});
-  const n=+$('#fdRows').value,lr=L2.slice(-n).reverse();
-  $('#fdTab').innerHTML=`<thead><tr><th>Date</th><th class="n">Start</th><th class="n">+ Bought</th><th class="n">− Used</th><th class="n">Expected</th><th class="n">Counted</th><th class="n">Difference</th></tr></thead><tbody>`+
-    lr.map(r=>`<tr><td>${esc(dd(r.date))}</td><td class="n">${fN(r.open,1)}</td><td class="n">${r.buy?fN(r.buy,1):''}</td><td class="n">${r.used!=null?fN(r.used,1):''}</td><td class="n"><strong>${fN(r.expected,1)}</strong></td><td class="n">${r.count!=null?fN(r.count,1):''}</td><td class="n ${r.diff<0?'dn':r.diff>0?'up':''}">${r.diff!=null?(r.diff>0?'+':'')+fN(r.diff,1):''}</td></tr>`).join('')+'</tbody><caption class="note" style="caption-side:bottom;text-align:left;padding-top:10px">Figures are bags of feed.</caption>';
+  $('#fdTab').innerHTML=fdLedger(L2,7);
 }
-function showFeedCount(){const box=$('#feedCountForm');if(box.dataset.ready)return;box.dataset.ready=1;
-  box.innerHTML=formHTML('feed',null,'fFeedCount');const f=$('#fFeedCount');wireOther(f);
-  f.querySelector('[data-acts]').innerHTML='<div class="msg" style="margin:0 0 8px"></div><button class="btn" type="submit">Save feed count</button>';
-  f.addEventListener('submit',e=>{e.preventDefault();const m=f.querySelector('.msg');guard(async()=>{const o=readForm(f);saveName(o.by);stamp(o);await db.collection('feed').add(o);logAct('Counted the feed: '+fN(o.bags,1)+' bags on '+dLabel(o.date),o.by);say(m,'Saved: '+fN(o.bags,1)+' bags counted on '+dLabel(o.date)+'.');fe(f,'bags').value='';fe(f,'remarks').value=''},m)})}
-$('#fdRange').onchange=()=>render();$('#fdRows').onchange=()=>render();
-$('#fFeedSet').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg');guard(async()=>{await db.doc('settings/feed').set({reorderDays:Number(f.reorderDays.value),bagKg:Number(f.bagKg.value)});say(m,'Saved.')},m)});
+$('#fdRange').onchange=()=>render();
 document.addEventListener('click',e=>{const a=e.target.closest('[data-goto]');if(a){recKind=a.dataset.goto;$$('#recSeg button').forEach(b=>b.classList.toggle('on',b.dataset.f===recKind));showRecord()}});
 
 function renderActivity(){const a=S.log||[];if(!a.length)return;$('#activity').innerHTML='<table class="health">'+a.slice(0,12).map(x=>`<tr><td><strong>${esc(x.by||'Someone')}</strong> ${esc(x.what)}</td><td class="n note">${esc(when(x.at))}</td></tr>`).join('')+'</table>'}
