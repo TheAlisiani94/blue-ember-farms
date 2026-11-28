@@ -69,6 +69,7 @@ section[data-v]{display:none}section.on{display:block;animation:in .25s ease}
 .tbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.tsel select{font-weight:600}.tdates{display:inline-flex;gap:6px;align-items:center;color:var(--mute)}.tdates input{min-height:36px;padding:5px 8px;font-size:14px;width:auto}.tsearch{flex:1 1 200px;max-width:320px;min-height:36px!important;padding:6px 12px!important;font-size:14px!important}.dlbtns{display:flex;gap:6px;margin-left:auto}.btn.sm2{min-height:36px;padding:6px 12px;font-size:14px;gap:6px;display:inline-flex;align-items:center}#hSum{margin:0 0 12px}@media(max-width:600px){.tbar{gap:8px}.tbar .tsel{order:1;flex:1 1 0;min-width:0}.tsel select.sm{width:100%}.tbar .dlbtns{order:2;margin:0}.tbar .tdates{order:3}.tbar .tsearch{order:4;max-width:none;flex-basis:100%}.tdates{display:flex;flex:1 1 100%}.tdates input{flex:1;min-width:0}.gbar{gap:8px}.gbar>.seg{width:100%}.gbar>.seg button{flex:1 0 auto}.gbar .tsel{flex:1 1 100%}}
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .msel{position:relative}.mbtn{width:100%;display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}.mbtn svg{flex:none;color:var(--mute);transition:transform .15s}.mbtn[aria-expanded=true] svg{transform:rotate(180deg)}#xMetSel{display:flex;flex-wrap:wrap;gap:4px 12px}#xMetSel span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#xMetSel i,.mpanel i{width:9px;height:9px;border-radius:50%;flex:none}.mpanel{position:absolute;z-index:30;left:0;top:calc(100% + 6px);width:min(560px,calc(100vw - 32px));max-height:min(60vh,460px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:10px 12px}.mpanel h5{margin:8px 4px 4px;font:600 11px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.mpanel .mg{display:grid;grid-template-columns:1fr 1fr;gap:2px}.mpanel label.mo{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;font:500 14px Inter,sans-serif;color:var(--ink);margin:0}.mpanel label.mo:hover{background:var(--soft)}.mpanel label.mo input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--blue);flex:none}.mpanel label.mo.dis{opacity:.45;cursor:not-allowed}.mfoot{position:sticky;bottom:-10px;background:var(--card);margin-bottom:-10px;padding-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}@media(min-width:760px){.ctl .msel{grid-column:span 2}}@media(max-width:600px){.mpanel{width:100%}.mpanel .mg{grid-template-columns:1fr}}
+.fcall tr[data-k]{cursor:pointer}.fcall tr[data-k]:hover td{background:var(--soft)}.fcall tr.on td{background:var(--soft);font-weight:600}.fctag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--mute);white-space:nowrap}.fctag.ok{color:#22a06b}@media(max-width:600px){.fcall .fctag{white-space:normal}.fcall td:first-child{min-width:96px}}.fcrow-f td{color:var(--ink)}.fcrow-a td{color:var(--mute)}
 .ctl>div>b{display:block;font-size:12px;color:var(--mute);margin-bottom:6px;font-weight:600;text-transform:none}
 form{display:flex;flex-direction:column;gap:18px}form.cf{gap:0}
 fieldset{border:0;margin:0;padding:0;min-width:0}.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px 16px;align-items:start}.fg .full{grid-column:1/-1}
@@ -185,7 +186,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <body>
 <header class="top">
   <a class="logo" href="#overview" aria-label="Blue Ember Farms home"><img class="full" src="lockup.png" alt="Blue Ember Farms"><img class="ic" src="icon.png" alt=""></a>
-  <nav id="nav" aria-label="Main"><a href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 21h8v-6H3z"/></svg><span>Overview</span></a><a href="#record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Record</span></a><a href="#inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span>Inventory</span></a><a href="#charts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Charts</span></a><a href="#growth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Growth</span></a><a href="#customers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-2.6-1.6-4.7-4-5.6"/></svg><span>Customers</span></a><a href="#money"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/></svg><span>Money</span></a><a href="#history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>History</span></a></nav>
+  <nav id="nav" aria-label="Main"><a href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zM13 21h8V11h-8zM13 3v6h8V3zM3 21h8v-6H3z"/></svg><span>Overview</span></a><a href="#record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Record</span></a><a href="#inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span>Inventory</span></a><a href="#charts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Charts</span></a><a href="#growth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Growth</span></a><a href="#forecast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 3 4-6"/><path d="M16 9l5-4" stroke-dasharray="2 2.5"/><path d="M3 21h18"/></svg><span>Forecast</span></a><a href="#customers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-2.6-1.6-4.7-4-5.6"/></svg><span>Customers</span></a><a href="#money"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/></svg><span>Money</span></a><a href="#history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>History</span></a></nav>
   <div class="tright">
     <div id="userBox" hidden><button class="iconbtn avatar" id="avatar" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Account"></button>
       <div class="umenu" id="userMenu" hidden><div class="note">Signed in as</div><strong id="userName"></strong><button class="btn sec" id="signOut" type="button" style="width:100%;margin-top:12px">Sign out</button></div></div>
@@ -281,6 +282,15 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
   <div class="filters gbar"><div class="seg" id="gPer"><button data-p="day">Day</button><button data-p="week" class="on">Week</button><button data-p="month">Month</button><button data-p="year">Year</button></div>
     <div class="seg" id="gMet"><button data-m="sold" class="on">Crates sold</button><button data-m="collected">Collected</button><button data-m="eggRev">Egg sales</button><button data-m="profit">Profit</button></div><span class="tsel"><select class="sm" id="gRP" aria-label="Dates"><option value="all" selected>All records</option><option value="today">Today</option><option value="yday">Yesterday</option><option value="tw">This week</option><option value="lw">Last week</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="tm">This month</option><option value="lm">Last month</option><option value="90">Last 3 months</option><option value="ty">This year</option><option value="day">A specific day…</option><option value="custom">From – to…</option></select></span><span class="tdates" id="gRD" hidden><input type="date" id="gROne" aria-label="Day"></span><span class="tdates" id="gRC" hidden><input type="date" id="gRF" aria-label="From"><span>to</span><input type="date" id="gRT" aria-label="To"></span></div>
   <div class="card scroll"><table id="gTab" class="stack"></table></div>
+</section>
+
+<section data-v="forecast">
+  <div class="head"><div><h2>Forecast</h2><p>Where each figure is likely heading, based on its recent trend. It updates itself as new records come in.</p></div></div>
+  <div class="filters gbar"><span class="tsel"><select class="sm" id="fcK" aria-label="Figure"></select></span><div class="seg" id="fcH"><button data-h="28" class="on">Next 4 weeks</button><button data-h="91">3 months</button><button data-h="182">6 months</button></div><div class="seg" id="fcBy"><button data-b="week" class="on">Weekly</button><button data-b="month">Monthly</button></div></div>
+  <div id="fcMsg"></div>
+  <div class="kpis" id="fcKpis"></div>
+  <div class="card" id="fcCard"><h3 id="fcTitle"></h3><p class="note" id="fcNote"></p><div class="fig" style="margin-top:12px"><canvas id="cFc"></canvas></div><div class="scroll" style="margin-top:14px"><table class="ledger" id="fcTab"></table></div></div>
+  <div class="card"><h3>All figures</h3><p class="note">Tap a figure to see its forecast. A figure that isn't recorded yet starts forecasting by itself once it has 6 weeks of records.</p><div class="scroll"><table class="ledger fcall" id="fcAll"></table></div></div>
 </section>
 
 <section data-v="customers">
@@ -779,6 +789,109 @@ function closeEdit(){$('#modal').hidden=true;$('#modal .sheet').classList.remove
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeEdit()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeEdit()});
 
+
+/* ---------- forecast ---------- */
+const FC={k:'sold',h:28,by:'week'},FCMIN=6,FCZ=1.28;
+const FCG=[['Eggs',['collected','sold','left','pcs','cracked']],['Money',['eggRev','otherInc','income','expense','feedCost','profit','price']],['Birds and feed',['birds','mortality','lay','feed']]];
+const FCU={crates:'crates',eggs:'eggs',bags:'bags',birds:'birds'};
+function fcEvidence(rows){
+  const has=(d,f)=>d&&d[f]!=null&&d[f]!=='';
+  const first=a=>a.length?a.reduce((m,x)=>x<m?x:m):null;
+  const fExp=first([...S.expenses.map(e=>e.date),...S.feed.filter(f=>f.action==='Bought feed'&&num(f.price)).map(f=>f.date)]);
+  const fFeedC=first([...S.expenses.filter(e=>e.category==='Feed').map(e=>e.date),...S.feed.filter(f=>f.action==='Bought feed'&&num(f.price)).map(f=>f.date)]);
+  const fInc=first(S.income.map(i=>i.date));
+  const cnt=r=>has(S.days.get(r.date),'collected');
+  return {
+    collected:r=>cnt(r)?r.collected:null, pcs:r=>cnt(r)||has(S.days.get(r.date),'pcs')?r.pcs:null, cracked:r=>cnt(r)||has(S.days.get(r.date),'cracked')?r.cracked:null,
+    mortality:r=>cnt(r)||has(S.days.get(r.date),'mortality')?r.mortality:null, feed:r=>has(S.days.get(r.date),'feed')?r.feed:null,
+    sold:r=>r.rec?r.sold:null, eggRev:r=>r.rec?r.eggRev:null, left:r=>cnt(r)&&r.rec?r.collected-r.sold:null,
+    otherInc:r=>fInc&&r.date>=fInc?r.otherInc:null, expense:r=>fExp&&r.date>=fExp?r.expense:null, feedCost:r=>fFeedC&&r.date>=fFeedC?r.feedCost:null,
+    income:r=>r.rec?r.eggRev+r.otherInc:null, profit:r=>r.rec&&fExp&&r.date>=fExp?r.eggRev+r.otherInc-r.expense:null,
+    price:r=>r.sold>0?r.eggRev/r.sold:null, birds:r=>r.birds||null, lay:r=>r.birds&&cnt(r)?(r.collected*EGG+r.pcs)/r.birds*100:null}}
+function fcHolt(y){let best=null;
+  for(const a of [.2,.35,.5,.7])for(const b of [.05,.15,.3]){const phi=.9;const m=Math.min(3,y.length-1);let l=y[0],t=m>0?(y[m]-y[0])/m:0,se=0,ae=0,n=0;
+    for(let i=1;i<y.length;i++){const f=l+phi*t,e=y[i]-f;if(i>=2){se+=e*e;ae+=Math.abs(e);n++}const nl=a*y[i]+(1-a)*f;t=b*(nl-l)+(1-b)*phi*t;l=nl}
+    if(!best||se<best.se)best={a,b,phi,l,t,se,sig:Math.sqrt(se/Math.max(1,n)),mae:ae/Math.max(1,n)}}
+  return best}
+function fcModel(k,rows,ev){
+  const f=ev[k],lvl=!!M[k].avg,daily=rows.map(r=>({date:r.date,v:f(r)}));const ok=v=>v!=null&&isFinite(v);
+  // Monday's count includes Sunday when Sunday isn't recorded, so that Sunday counts as covered
+  if(!lvl)daily.forEach((d,i)=>{d.bund=!ok(d.v)&&dow(d.date)===6&&i+1<daily.length&&ok(daily[i+1].v)});
+  const wk=new Map();for(const d of daily){if(!ok(d.v)&&!d.bund)continue;const w=iso(monday(D(d.date)));const a=wk.get(w)||{s:0,n:0,c:0};if(ok(d.v)){a.s+=d.v;a.n++}a.c++;wk.set(w,a)}
+  const weeks=[...wk.entries()].filter(([,a])=>a.n&&(lvl?a.n>=1:a.c>=3)).sort((a,b)=>a[0]<b[0]?-1:1).map(([w,a])=>({w,v:a.s/(lvl?a.n:a.c)}));
+  const res={k,lvl,daily,weeks:weeks.length,need:Math.max(0,FCMIN-weeks.length),ready:weeks.length>=FCMIN};
+  if(!res.ready)return res;
+  const y=weeks.slice(-30).map(x=>x.v),m=fcHolt(y);const scale=y.slice(-12).reduce((a,b)=>a+Math.abs(b),0)/Math.min(12,y.length);
+  res.m=m;res.acc=scale>1e-9?m.mae/scale:null;res.accAbs=m.mae;
+  const nonneg=!['profit','left'].includes(k);
+  res.at=s=>{let c=0,p=1;for(let i=1;i<=s;i++){p*=m.phi;c+=p}let v=m.l+m.t*c;const sd=m.sig*Math.sqrt(1+(s-1)*m.a*m.a);
+    const cl=x=>{if(nonneg)x=Math.max(0,x);if(k==='lay')x=Math.min(100,x);return x};return {mid:cl(v),lo:cl(v-FCZ*sd),hi:cl(v+FCZ*sd),sd}};
+  return res}
+function fcBuckets(mod,H,by){
+  const last=mod.daily.at(-1).date,start=mod.daily.find(d=>d.v!=null)?.date,out=new Map();
+  const get=key=>{let b=out.get(key);if(!b){b={key,av:[],aDays:0,fm:0,flo:0,fhi:0,fsd:0,fN:0,fv:[]};out.set(key,b)}return b};
+  for(const d of mod.daily){if(!start||d.date<start)continue;const b=get(gKey(by,d.date));b.aDays++;if(d.v!=null&&isFinite(d.v))b.av.push(d.v);else if(d.bund)b.bund=(b.bund||0)+1}
+  const endK=gKey(by,iso(addD(D(last),H)));for(let i=1;;i++){const dt=iso(addD(D(last),i));if(gKey(by,dt)>endK)break;const p=mod.at(Math.ceil(i/7)),b=get(gKey(by,dt));b.fN++;b.fm+=p.mid;b.fsd+=p.sd;b.fv.push(p)}
+  const list=[...out.values()].sort((a,b)=>a.key<b.key?-1:1);
+  for(const b of list){const am=b.av.length?b.av.reduce((x,y)=>x+y,0)/b.av.length:null;b.type=b.fN?(b.aDays?'mix':'fc'):'act';
+    if(mod.lvl){const all=[...b.av,...b.fv.map(p=>p.mid)];b.val=all.length?all.reduce((x,y)=>x+y,0)/all.length:null;
+      if(b.fN){const lo=[...b.av,...b.fv.map(p=>p.lo)],hi=[...b.av,...b.fv.map(p=>p.hi)];b.lo=lo.reduce((x,y)=>x+y,0)/lo.length;b.hi=hi.reduce((x,y)=>x+y,0)/hi.length}}
+    else{const ap=am==null?0:b.av.reduce((x,y)=>x+y,0)/(b.av.length+(b.bund||0))*b.aDays;b.val=am==null&&!b.fN?null:ap+b.fm;if(b.fN){b.lo=ap+Math.max(mod.k==='profit'||mod.k==='left'?-Infinity:0,b.fm-FCZ*b.fsd);b.hi=ap+b.fm+FCZ*b.fsd;
+      b.lo=Math.min(b.lo,b.val);b.hi=Math.max(b.hi,b.val)}}
+    b.missing=b.aDays-b.av.length}
+  return list}
+const fcFmt=(k,v,dp)=>{const u=M[k].u;if(v==null||!isFinite(v))return'–';if(u==='naira')return fNaira(Math.round(v));if(u==='%')return v.toFixed(1)+'%';return fN(v,dp||0)+(FCU[u]?' '+FCU[u]:'')};
+const fcSum=(mod,from,to)=>{const w=mod.daily.filter(d=>d.date>=from&&d.date<=to),v=w.filter(d=>d.v!=null&&isFinite(d.v)).map(d=>d.v),b=w.filter(d=>d.bund).length;return v.length?v.reduce((a,c)=>a+c,0)/(mod.lvl?v.length:v.length+b):null};
+function fcAhead(mod,H){let s=0,lo=0,hi=0,sd=0;for(let i=1;i<=H;i++){const p=mod.at(Math.ceil(i/7));s+=p.mid;lo+=p.lo;hi+=p.hi;sd+=p.sd}
+  if(mod.lvl)return {mid:s/H,lo:lo/H,hi:hi/H,perDay:s/H};const nn=!['profit','left'].includes(mod.k);return {mid:s,lo:nn?Math.max(0,s-FCZ*sd):s-FCZ*sd,hi:s+FCZ*sd,perDay:s/H}}
+const fcHText=H=>H===28?'next 4 weeks':H===91?'next 3 months':'next 6 months';
+const fcStatus=m=>m.ready?`<span class="fctag ok">Ready${m.acc!=null?' · ±'+Math.round(m.acc*100)+'%':''}</span>`:m.weeks?`<span class="fctag">Needs ${m.need} more week${m.need===1?'':'s'}</span>`:'<span class="fctag">Not recorded yet</span>';
+function renderForecast(rows){
+  const ev=fcEvidence(rows);const keys=FCG.flatMap(g=>g[1]).filter(k=>M[k]);
+  if(!rows.length){$('#fcMsg').innerHTML='<div class="banner">No records yet.</div>';return}
+  const mods=Object.fromEntries(keys.map(k=>[k,fcModel(k,rows,ev)]));
+  $('#fcK').innerHTML=FCG.map(([g,ks])=>`<optgroup label="${g}">`+ks.filter(k=>M[k]).map(k=>`<option value="${k}"${k===FC.k?' selected':''}>${esc(M[k].l)}${mods[k].ready?'':' (not enough records yet)'}</option>`).join('')+'</optgroup>').join('');
+  const last=rows.at(-1).date,H=FC.h,from=iso(addD(D(last),-H+1));
+  $('#fcAll').innerHTML=`<thead><tr><th>Figure</th><th class="n hm">Last ${H===28?'4 weeks':H===91?'3 months':'6 months'}</th><th class="n">Expected ${fcHText(H)}</th><th class="n hm">Change</th><th>Status</th></tr></thead><tbody>`+keys.map(k=>{const m=mods[k];
+    const pd=fcSum(m,from,last),act=pd==null?null:m.lvl?pd:pd*H;let fc=null,ch=null;if(m.ready){const a=fcAhead(m,H);fc=a.mid;if(pd!=null&&pd>1e-9&&a.perDay>=0)ch=(a.perDay-pd)/pd*100}
+    const good=ch==null?null:(['expense','feedCost','mortality','cracked'].includes(k)?ch<=0:ch>=0);
+    return `<tr data-k="${k}"${k===FC.k?' class="on"':''}><td>${esc(M[k].l)}</td><td class="n hm">${m.weeks?fcFmt(k,act):'–'}</td><td class="n">${m.ready?fcFmt(k,fc):'–'}</td><td class="n hm">${ch==null?'':`<span class="chg ${good?'up':'dn'}">${ch>=0?'▲':'▼'} ${Math.abs(ch).toFixed(1)}%</span>`}</td><td>${fcStatus(m)}</td></tr>`}).join('')+'</tbody>';
+  const m=mods[FC.k],name=M[FC.k].l;
+  const gap=Math.round((D(today())-D(last))/864e5);
+  if(!m.ready){$('#fcKpis').innerHTML='';$('#fcCard').hidden=true;
+    $('#fcMsg').innerHTML=`<div class="card"><h3>${esc(name)}</h3><p style="margin:6px 0 0">${m.weeks?`There ${m.weeks===1?'is':'are'} ${m.weeks} week${m.weeks===1?'':'s'} of records so far. The forecast needs ${FCMIN}, so it will appear here by itself after about ${m.need} more week${m.need===1?'':'s'} of recording.`:`This isn't recorded yet. Once it has been recorded for ${FCMIN} weeks, its forecast will appear here by itself.`}</p>${FC.k==='feed'?'<p class="note" style="margin-top:8px">Record it as Feed used on the Daily count.</p>':FC.k==='birds'||FC.k==='lay'?'<p class="note" style="margin-top:8px">Record Birds alive on the Daily count. Lay rate needs it too.</p>':['expense','feedCost','profit'].includes(FC.k)?'<p class="note" style="margin-top:8px">Record costs under Record → Expense. Profit needs them too.</p>':FC.k==='otherInc'?'<p class="note" style="margin-top:8px">Record manure, spent layers and other sales under Record → Other income.</p>':''}</div>`;return}
+  $('#fcCard').hidden=false;
+  $('#fcMsg').innerHTML=gap>1?`<div class="banner">The latest record is ${dLabel(last)} ${last.slice(0,4)}, so the days since then are forecast too. They'll switch to real figures once they're recorded.</div>`:'';
+  const a=fcAhead(m,H),pd=fcSum(m,from,last),ch=pd!=null&&pd>1e-9&&a.perDay>=0?(a.perDay-pd)/pd*100:null;
+  const good=ch==null?null:(['expense','feedCost','mortality','cracked'].includes(FC.k)?ch<=0:ch>=0);
+  const kp=[{l:m.lvl?'Expected average':'Expected, '+fcHText(H),v:fcFmt(FC.k,a.mid),n:'Likely between '+fcFmt(FC.k,a.lo)+' and '+fcFmt(FC.k,a.hi)},
+    ...(m.lvl?[]:[{l:'Per day',v:fcFmt(FC.k,a.perDay,M[FC.k].u==='naira'?0:1),n:pd!=null?'Recently '+fcFmt(FC.k,pd,M[FC.k].u==='naira'?0:1)+' a day':''}]),
+    {l:'Compared with the last '+(H===28?'4 weeks':H===91?'3 months':'6 months'),v:ch==null?'–':(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(1)+'%',n:ch==null?(pd==null?'No recent records to compare':'Recently '+fcFmt(FC.k,m.lvl?pd:pd*H)):Math.abs(ch)<2?'About the same':good?'Heading the right way':'Worth watching',cls:ch==null?'':good?'up':'dn'},
+    {l:'How reliable',v:m.acc!=null?'±'+Math.round(m.acc*100)+'%':'±'+fcFmt(FC.k,m.accAbs,1),n:'Typical miss a week, tested on '+Math.min(30,m.weeks)+' weeks of records'}];
+  $('#fcKpis').innerHTML=kp.map(x=>`<div class="kpi"><div class="kh"><span class="l">${esc(x.l)}</span></div><span class="v"${x.cls?` style="color:${x.cls==='up'?'#22a06b':'#e5484d'}"`:''}>${esc(x.v)}</span>${x.n?`<span class="note">${esc(x.n)}</span>`:''}</div>`).join('');
+  const all=fcBuckets(m,H,FC.by),nA=FC.by==='week'?16:6,firstF=all.findIndex(b=>b.type!=='act');const list=all.slice(Math.max(0,(firstF<0?all.length:firstF)-nA));
+  const per=FC.by==='week'?'week':'month';
+  $('#fcTitle').textContent=`${name}: ${fcHText(H)}`;
+  $('#fcNote').textContent=(m.lvl?`Average per ${per}.`:`Total per ${per}.`)+' Solid is recorded, dashed is forecast, and the shaded band is the likely range.'+(!m.lvl?' Days missing from a record are filled with that '+per+'\'s daily average so periods compare fairly.':'');
+  const lab=list.map(b=>gLabel(FC.by,b.key)+(b.type==='mix'?'*':''));
+  const actual=list.map(b=>b.type==='fc'?null:b.type==='mix'?null:b.val);const lastA=actual.reduce((p,v,i)=>v!=null?i:p,-1);
+  const fcl=list.map((b,i)=>b.type!=='act'?b.val:i===lastA?b.val:null),lo=list.map((b,i)=>b.type!=='act'?b.lo:i===lastA?b.val:null),hi=list.map((b,i)=>b.type!=='act'?b.hi:i===lastA?b.val:null);
+  const u=M[FC.k].u,nonneg=!['profit','left'].includes(FC.k);
+  mk('cFc',{type:'line',data:{labels:lab,datasets:[
+    {label:'Recorded',data:actual,borderColor:'#00aeef',backgroundColor:'#00aeef',borderWidth:2.5,pointRadius:2,tension:.3,spanGaps:false},
+    {label:'Likely low',data:lo,borderColor:'transparent',pointRadius:0,fill:false,tension:.3},
+    {label:'Likely range',data:hi,borderColor:'transparent',backgroundColor:'rgba(242,107,33,.16)',pointRadius:0,fill:'-1',tension:.3},
+    {label:'Forecast',data:fcl,borderColor:'#f26b21',backgroundColor:'#f26b21',borderDash:[6,5],borderWidth:2.5,pointRadius:3,tension:.3}]},
+    options:{interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{filter:i=>i.text!=='Likely low',usePointStyle:true,pointStyle:'circle',boxWidth:8,boxHeight:8,padding:14}},
+      tooltip:{filter:i=>i.dataset.label!=='Likely low'&&i.raw!=null&&!(i.dataset.label!=='Recorded'&&i.dataIndex===lastA&&list[i.dataIndex].type==='act'),callbacks:{label:c=>c.dataset.label==='Likely range'?` Likely range: ${fcFmt(FC.k,lo[c.dataIndex])} – ${fcFmt(FC.k,c.raw)}`:` ${c.dataset.label}: ${fcFmt(FC.k,c.raw)}`}}},
+      scales:{x:xAxis(false),...axesFor([u],false,nonneg)}}});
+  const rowsF=list.filter(b=>b.type!=='act');
+  $('#fcTab').innerHTML=`<thead><tr><th>${FC.by==='week'?'Week of':'Month'}</th><th class="n">Expected</th><th class="n">Likely range</th></tr></thead><tbody>`+rowsF.map(b=>`<tr><td>${FC.by==='week'?dLabel(b.key)+' '+b.key.slice(0,4):MON[+b.key.slice(5,7)-1]+' '+b.key.slice(0,4)}${b.type==='mix'?' <span class="tag">part recorded</span>':''}</td><td class="n"><strong>${fcFmt(FC.k,b.val)}</strong></td><td class="n" style="white-space:nowrap">${fcFmt(FC.k,b.lo).replace(/ (crates|eggs|bags|birds)$/,'')} – ${fcFmt(FC.k,b.hi)}</td></tr>`).join('')+'</tbody>';
+}
+$('#fcK').onchange=e=>{FC.k=e.target.value;render()};
+bindSeg('#fcH',d=>{FC.h=+d.h;render()});bindSeg('#fcBy',d=>{FC.by=d.b;render()});
+$('#fcAll').addEventListener('click',e=>{const t=e.target.closest('tr[data-k]');if(!t)return;FC.k=t.dataset.k;render();$('#fcK').scrollIntoView({behavior:'smooth',block:'center'})});
+
 /* ---------- history ---------- */
 let hView='days';
 const acts=(k,id)=>`<span style="white-space:nowrap"><button class="rowbtn" data-view="${esc(k)}" data-id="${esc(id)}">More</button><button class="rowbtn" data-edit="${esc(k)}" data-id="${esc(id)}">Edit</button></span>`;
@@ -1011,6 +1124,7 @@ function render(){
   if(view==='charts')renderX();
   if(view==='inventory'){if(invView==='eggs')renderInventory(rows);else renderFeed()}
   if(view==='growth')renderGrowth(rows);
+  if(view==='forecast')renderForecast(rows);
   if(view==='customers')renderCustomers(rows);
   if(view==='money')renderMoney(rows);
   if(view==='history')renderHistory();
