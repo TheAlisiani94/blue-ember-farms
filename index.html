@@ -19,6 +19,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+body.locked main,body.locked nav,body.locked #userBox{visibility:hidden}#login{background:var(--app)}
 body{margin:0;background:var(--app);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:var(--blueD)}
 h1,h2,h3{font-family:Montserrat,Inter,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
@@ -909,8 +910,8 @@ async function connectFirebase(){
   firebase.initializeApp(cfg);const fs=firebase.firestore();
   try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
   const auth=firebase.auth();
-  USER=await new Promise(r=>{const un=auth.onAuthStateChanged(u=>{if(u){un();r(u)}else{clearTimeout(timer);status('');$('#login').hidden=false}})});
-  $('#login').hidden=true;$('#userBox').hidden=false;$('#userName').textContent=USER.displayName||USER.email;
+  USER=await new Promise(r=>{const un=auth.onAuthStateChanged(u=>{if(u){un();r(u)}else{clearTimeout(timer);status('');document.body.classList.add('locked');$('#login').hidden=false}})});
+  $('#login').hidden=true;document.body.classList.remove('locked');$('#userBox').hidden=false;$('#userName').textContent=USER.displayName||USER.email;
   $('#signOut').onclick=()=>auth.signOut().then(()=>location.reload());
   return {collection:n=>fs.collection(n),doc:p=>fs.doc(p),batch:()=>fs.batch(),fs};
 }
@@ -926,19 +927,22 @@ $('#fLogin').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m
   say(m,(M[c]||'Could not sign in.')+(c?' ('+c+')':''),1)})});
 $('#forgot').onclick=()=>{const f=$('#fLogin'),m=f.querySelector('.msg'),em=f.email.value.trim();if(!em){say(m,'Type your email first, then tap Forgot password.',1);return}
   firebase.auth().sendPasswordResetEmail(em).then(()=>say(m,'A reset link has been sent to '+em+'.')).catch(()=>say(m,'Could not send the reset email.',1))};
-async function importNotebook(btn){btn.disabled=true;btn.textContent='Importing…';
+async function importNotebook(btn){btn.disabled=true;
   try{const rows=await (await fetch('data/notebook-2026.json')).json();
     if(db.batch){for(let i=0;i<rows.length;i+=400){const b=db.batch();for(const r of rows.slice(i,i+400))b.set(db.fs.doc('days/'+r.date),r);await b.commit()}}
     else for(const r of rows)await db.doc('days/'+r.date).set(r);
-    logAct('Imported '+rows.length+' days from the notebook (May–Nov 2026)');status('Imported '+rows.length+' days from the notebook.')}
-  catch(e){btn.disabled=false;btn.textContent='Try the import again';status('The import failed. Check the connection and try again.')}}
+    logAct('Loaded '+rows.length+' days from the notebook (May–Nov 2026)');status('')}
+  catch(e){status('Could not load the notebook records. Check the connection and reload the page.');throw e}}
 (async()=>{
   try{db=inClaude?await claude.use('db'):await connectFirebase()}catch(e){db=null;status('Could not reach the database. Check the internet connection and reload.');return}
   if(!db){clearTimeout(timer);if(inClaude)status('Sign in to Claude to see and record the farm data.');return}
   if(inClaude){try{const u=await claude.use('user');if(u){const c=await u.can('data.write');if(c===false)S.canWrite=false}}catch(e){}}
   else{try{const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}}
   let n=0;const seen={};const done=k=>{if(!seen[k]){seen[k]=1;if(++n===5){clearTimeout(timer);
-    if(!S.days.size&&!inClaude){status('');$('#status').hidden=false;$('#status').innerHTML='No records yet. <button class="rowbtn" id="impBtn" type="button">Import the notebook records (May–Nov 2026)</button>';$('#impBtn').onclick=e=>importNotebook(e.target)}
+    if(!S.days.size&&!inClaude){status('Loading the notebook records (May–Nov 2026) for the first time…');
+      db.doc('settings/import').get().then(d=>{if(d.exists&&d.data().done){status('');return}
+        const b=document.createElement('button');importNotebook(b).then(()=>db.doc('settings/import').set({done:true,at:new Date().toISOString(),by:USER?.email||''}))})
+        .catch(()=>status('Could not load the notebook records. Reload the page to try again.'))}
     else status(S.canWrite?'':'You can view these records. Ask the owner for Contributor access to record entries.')}}};
   const sub=(name,fn)=>db.collection(name).onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)done(name);soon();if(name==='days'&&recKind==='days'&&$('#fRec')&&document.activeElement?.form!==$('#fRec'))loadDay($('#fRec'))},err=>{done(name);status(err?.code==='permission-denied'?'Your account cannot read the records. Ask the owner to check the database rules.':'Some records could not load ('+name+').')});
   sub('days',s=>{S.days=new Map(s.docs.map(d=>{const x=d.data();return [x.date||d.id,{...x,date:x.date||d.id}]}))});
