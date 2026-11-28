@@ -69,7 +69,7 @@ section[data-v]{display:none}section.on{display:block;animation:in .25s ease}
 .tbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.tsel select{font-weight:600}.tdates{display:inline-flex;gap:6px;align-items:center;color:var(--mute)}.tdates input{min-height:36px;padding:5px 8px;font-size:14px;width:auto}.tsearch{flex:1 1 200px;max-width:320px;min-height:36px!important;padding:6px 12px!important;font-size:14px!important}.dlbtns{display:flex;gap:6px;margin-left:auto}.btn.sm2{min-height:36px;padding:6px 12px;font-size:14px;gap:6px;display:inline-flex;align-items:center}#hSum{margin:0 0 12px}@media(max-width:600px){.tbar{gap:8px}.tbar .tsel{order:1;flex:1 1 0;min-width:0}.tsel select.sm{width:100%}.tbar .dlbtns{order:2;margin:0}.tbar .tdates{order:3}.tbar .tsearch{order:4;max-width:none;flex-basis:100%}.tdates{display:flex;flex:1 1 100%}.tdates input{flex:1;min-width:0}.gbar{gap:8px}.gbar>.seg{width:100%}.gbar>.seg button{flex:1 0 auto}.gbar .tsel{flex:1 1 100%}}
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .msel{position:relative}.mbtn{width:100%;display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}.mbtn svg{flex:none;color:var(--mute);transition:transform .15s}.mbtn[aria-expanded=true] svg{transform:rotate(180deg)}#xMetSel{display:flex;flex-wrap:wrap;gap:4px 12px}#xMetSel span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#xMetSel i,.mpanel i{width:9px;height:9px;border-radius:50%;flex:none}.mpanel{position:absolute;z-index:30;left:0;top:calc(100% + 6px);width:min(560px,calc(100vw - 32px));max-height:min(60vh,460px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:10px 12px}.mpanel h5{margin:8px 4px 4px;font:600 11px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.mpanel .mg{display:grid;grid-template-columns:1fr 1fr;gap:2px}.mpanel label.mo{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;font:500 14px Inter,sans-serif;color:var(--ink);margin:0}.mpanel label.mo:hover{background:var(--soft)}.mpanel label.mo input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--blue);flex:none}.mpanel label.mo.dis{opacity:.45;cursor:not-allowed}.mfoot{position:sticky;bottom:-10px;background:var(--card);margin-bottom:-10px;padding-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}@media(min-width:760px){.ctl .msel{grid-column:span 2}}@media(max-width:600px){.mpanel{width:100%}.mpanel .mg{grid-template-columns:1fr}}
-.fcall tr[data-k]{cursor:pointer}.fcall tr[data-k]:hover td{background:var(--soft)}.fcall tr.on td{background:var(--soft);font-weight:600}.fctag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--mute);white-space:nowrap}.fctag.ok{color:#22a06b}@media(max-width:600px){.fcall .fctag{white-space:normal}.fcall td:first-child{min-width:96px}}.fcrow-f td{color:var(--ink)}.fcrow-a td{color:var(--mute)}
+.chk{border-color:color-mix(in srgb,#e5484d 45%,var(--line))}.chk h3{color:#e5484d}.hflag{color:#e5484d;font-weight:700;margin-left:4px}.fcall tr[data-k]{cursor:pointer}.fcall tr[data-k]:hover td{background:var(--soft)}.fcall tr.on td{background:var(--soft);font-weight:600}.fctag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--mute);white-space:nowrap}.fctag.ok{color:#22a06b}@media(max-width:600px){.fcall .fctag{white-space:normal}.fcall td:first-child{min-width:96px}}.fcrow-f td{color:var(--ink)}.fcrow-a td{color:var(--mute)}
 .ctl>div>b{display:block;font-size:12px;color:var(--mute);margin-bottom:6px;font-weight:600;text-transform:none}
 form{display:flex;flex-direction:column;gap:18px}form.cf{gap:0}
 fieldset{border:0;margin:0;padding:0;min-width:0}.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px 16px;align-items:start}.fg .full{grid-column:1/-1}
@@ -201,6 +201,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
     <div class="period"><select class="sm" id="ovP" aria-label="Time range"><option value="7">Last 7 days</option><option value="tw">This week</option><option value="lw">Last week</option><option value="30">Last 30 days</option><option value="tm" selected>This month</option><option value="lm">Last month</option><option value="90">Last 3 months</option><option value="ty">This year</option><option value="all">All records</option><option value="custom">Choose dates…</option></select>
       <span id="ovCustom" hidden><input type="date" id="ovFrom" aria-label="From"> – <input type="date" id="ovTo" aria-label="To"></span></div></div>
   <div class="kpis" id="kpis"></div>
+  <div id="ovCheck"></div>
   <div class="card">
     <div class="ch"><div><h3 id="ovTitle">Crates collected and sold</h3><p class="note" id="ovNote"></p></div>
       <div class="seg" id="ovType"><button data-v="bar" class="on">Bars</button><button data-v="line">Lines</button></div></div>
@@ -681,6 +682,7 @@ const L={action:['Bought feed','Counted stock'],feedType:['Layer mash','Grower m
   category:['Feed','Drugs & vaccines','Labour','Fuel & power','Water','Transport','Crates & packaging','Repairs & equipment','Birds','Other'],stream:['Manure','Spent layers (old birds)','Feed bags','Empty crates','Other']};
 const F={
  days:[['date','Date','date',1,'Date'],['collected','Crates collected','int',0,'Eggs','crates'],['pcs','Loose eggs','int',0,'Eggs','eggs'],['cracked','Cracked eggs','int',0,'Eggs','eggs'],
+   ['sold','Total crates sold','int','whole day, to check against the sale records','Sales check','crates'],
    ['feed','Feed used','dec',0,'Feed and birds','bags'],['birds','Birds alive','int',0,'Feed and birds','birds'],['mortality','Birds died','int',0,'Feed and birds','birds'],
    ['store','Crates counted','int','count once a week','Store count','crates'],['storePcs','Loose eggs counted','int',0,'Store count','eggs'],
    ['notes','Remarks','text',0,'Sign off'],['by','Your name','text',1,'Sign off']],
@@ -739,8 +741,8 @@ function readForm(f){const kind=f.dataset.kind,o={};
   if(kind==='feed')o.action='Counted stock';
   return o}
 function summary(kind,f){const o=readForm(f);
-  if(kind==='days'){const c=S.sales.filter(s=>s.date===o.date).reduce((a,s)=>a+num(s.crates),0);
-    return `<b>${fN(num(o.collected))}</b> crates${o.pcs?' + '+fN(o.pcs)+' eggs':''} collected${c?` · <b>${fN(c)}</b> sold in that day's sales`:''}`}
+  if(kind==='days'){const c=saleCrates(o.date),has=o.sold!=null,ok=has&&o.sold===c;
+    return `<b>${fN(num(o.collected))}</b> crates${o.pcs?' + '+fN(o.pcs)+' eggs':''} collected`+(has?` · ${ok?'<span class="chg up">✓</span>':'<span class="chg dn">!</span>'} ${ok?'sold matches the sale records':`sale records show <b>${fN(c)}</b>, total says <b>${fN(o.sold)}</b>`}`:c?` · <b>${fN(c)}</b> sold in that day's sale records`:'')}
   if(kind==='sales')return o.crates?`<b>${fN(o.crates)}</b> crates × ${fNaira(num(o.price))} = <b>${fNaira(o.crates*num(o.price))}</b>${o.method==='Credit (owes)'?' on credit':''}`:'Enter the crates sold';
   if(kind==='expenses')return o.amount?(o.category==='Feed'&&o.bags?`<b>${fN(o.bags,1)}</b> bags of ${esc(named(o.feedType,o.feedTypeOther))}${o.bagPrice?' × '+fNaira(o.bagPrice):''} = `:'')+`<b>${fNaira(o.amount)}</b>${o.category==='Feed'&&o.bags?'':' for '+esc(named(o.category,o.categoryOther))}`:'Enter the amount';
   if(kind==='feed')return o.bags?`<b>${fN(o.bags,1)}</b> bags counted in store`:'Enter the bags counted';
@@ -762,11 +764,12 @@ function showRecord(){
   const upd=()=>{$('#recSum').innerHTML=summary(recKind,f)};f.addEventListener('input',upd);f.addEventListener('change',upd);
   if(recKind==='days'){fe(f,'date').addEventListener('change',()=>{loadDay(f);upd()});loadDay(f)}upd();
   f.addEventListener('submit',e=>{e.preventDefault();const m=f.querySelector('.msg');guard(async()=>{const o=readForm(f);saveName(o.by);
-    stamp(o);const had=recKind==='days'&&S.days.has(o.date);keepSold(o,S.days.get(o.date));if(recKind==='days')await db.doc('days/'+o.date).set(o);else await db.collection(recKind).add(o);logAct((had?'Updated ':'Recorded ')+describe(recKind,o),o.by);
+    stamp(o);const had=recKind==='days'&&S.days.has(o.date);if(recKind==='days')await db.doc('days/'+o.date).set(o);else await db.collection(recKind).add(o);logAct((had?'Updated ':'Recorded ')+describe(recKind,o),o.by);
     say(m,'Saved '+describe(recKind,o)+'.');if(recKind!=='days')for(const n of ['customer','crates','paid','phone','amount','item','qty'])if(fe(f,n))fe(f,n).value='';upd()},m)});
 }
 function loadDay(f){const d=fe(f,'date').value,x=S.days.get(d);for(const [n] of F.days)if(n!=='date')fe(f,n).value=x&&x[n]!=null?x[n]:(n==='by'?myName():'');
-  if(!x){const prev=[...S.days.values()].filter(v=>v.date<d&&v.birds).sort((a,b)=>a.date<b.date?1:-1)[0];if(prev)fe(f,'birds').value=prev.birds}}
+  if(!x){const prev=[...S.days.values()].filter(v=>v.date<d&&v.birds).sort((a,b)=>a.date<b.date?1:-1)[0];if(prev)fe(f,'birds').value=prev.birds}
+  const c=saleCrates(d),h=fe(f,'sold')?.closest('label')?.querySelector('.hint');if(h)h.textContent=c?`sale records so far: ${fN(c)} crates`:'whole day, to check against the sale records'}
 bindSeg('#recSeg',d=>{recKind=d.f;showRecord()});
 
 /* Edit pop-up */
@@ -777,7 +780,7 @@ function openEdit(kind,id){
   $('#mForm').innerHTML=formHTML(kind,x,'fEdit');const f=$('#fEdit');if(kind==='days')fe(f,'date').readOnly=true;wireOther(f);
   f.querySelector('[data-acts]').innerHTML=`<div class="acts"><button type="button" class="btn del" data-a="del">Delete</button><span style="display:flex;gap:8px"><button type="button" class="btn sec" data-a="close">Cancel</button><button class="btn" type="submit">Save changes</button></span></div><div class="msg"></div>`;
   f.addEventListener('submit',e=>{e.preventDefault();const m=f.querySelector('.msg');guard(async()=>{const o=readForm(f);saveName(o.by);if(kind==='feed'&&x.action==='Bought feed'){o.action=x.action;if(x.price)o.price=x.price}
-    stamp(o);if(kind==='days')keepSold(o,S.days.get(id)||S.days.get(o.date));await db.doc(kind+'/'+(kind==='days'?o.date:id)).set(o);logAct('Edited '+describe(kind,o),o.by);closeEdit()},m)});
+    stamp(o);await db.doc(kind+'/'+(kind==='days'?o.date:id)).set(o);logAct('Edited '+describe(kind,o),o.by);closeEdit()},m)});
   f.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='close')closeEdit();
     if(a==='del'){const b=e.target.closest('button');if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete'}},3000);return}
       guard(async()=>{await db.doc(kind+'/'+id).delete();logAct('Deleted '+describe(kind,x),myName());closeEdit()},f.querySelector('.msg'))}});
@@ -788,8 +791,18 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeEdit()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeEdit()});
 
 
-// older notebook days carry crates sold; the form no longer asks for it, so keep it on save
-const keepSold=(o,old)=>{if(old&&old.sold!=null&&old.sold!==''&&o.sold==null)o.sold=old.sold};
+
+/* ---------- sales check: daily total vs sale records ---------- */
+const firstSale=()=>S.sales.reduce((m,x)=>!m||x.date<m?x.date:m,null);
+const saleCrates=d=>S.sales.filter(s=>s.date===d).reduce((a,s)=>a+num(s.crates),0);
+function salesCheck(a,b){const fs=firstSale();if(!fs)return [];const out=[];
+  for(const x of S.days.values()){if(x.date<fs||(a&&x.date<a)||(b&&x.date>b)||x.sold==null||x.sold==='')continue;const rec=saleCrates(x.date),t=num(x.sold);if(rec!==t)out.push({date:x.date,total:t,rec,diff:t-rec})}
+  return out.sort((p,q)=>p.date<q.date?1:-1)}
+const checkTxt=(t,rec)=>t===rec?`Matches the sale records (${fN(rec)} crates)`:rec?`Sale records show ${fN(rec)} crates: ${fN(Math.abs(t-rec))} ${t>rec?'not recorded as sales':'more than the daily total'}`:'No sale records for this day yet';
+function renderCheck(a,b){const L=salesCheck(a,b),el=$('#ovCheck');if(!L.length){el.innerHTML='';return}
+  el.innerHTML=`<div class="card chk"><div class="ch"><div><h3>Sales check: ${L.length} ${L.length>1?'days don\'t':'day doesn\'t'} match</h3><p class="note">The daily total sold differs from the sale records. A sale may be missing, entered twice or entered wrongly. Tap a day to see it.</p></div></div>
+  <div class="scroll"><table class="ledger"><thead><tr><th>Day</th><th class="n">Daily total</th><th class="n">Sale records</th><th class="n">Difference</th></tr></thead><tbody>${L.slice(0,8).map(x=>`<tr data-chk="${x.date}" style="cursor:pointer"><td style="white-space:nowrap">${DOW[dow(x.date)]} ${dLabel(x.date)}</td><td class="n">${fN(x.total)}</td><td class="n">${fN(x.rec)}</td><td class="n"><span class="chg dn">${x.diff>0?'+':'−'}${fN(Math.abs(x.diff))}</span></td></tr>`).join('')}</tbody></table></div>${L.length>8?`<p class="note" style="margin-top:8px">Showing the latest 8 of ${L.length}.</p>`:''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-chk]');if(b)openView('days',b.dataset.chk)});
 /* ---------- forecast ---------- */
 const FC={k:'sold',h:28,by:'week'},FCMIN=6,FCZ=1.28;
 const FCG=[['Eggs',['collected','sold','left','pcs','cracked']],['Money',['eggRev','otherInc','income','expense','feedCost','profit','price']],['Birds and feed',['birds','mortality','lay','feed']]];
@@ -906,8 +919,8 @@ function renderHistory(){
     hView==='feed'?`${all.length} ${all.length===1?'count':'counts'}`:fNaira(all.reduce((a,x)=>a+num(x.amount),0));
   $('#hSum').textContent=`${all.length} ${all.length===1?'entry':'entries'} · ${tot} · ${rangeTxt(r)}${all.length>400?' · showing the newest 400':''}`;
   if(!all.length){$('#histBody').innerHTML='<p class="note">Nothing recorded in these dates'+($('#hQ').value.trim()?' matching your search':'')+'.</p>';return}
-  if(hView==='days'){const ds=F2([...S.days.values()]);
-    h=`<table class="ledger htab"><thead><tr><th>Date</th><th class="n">Collected</th><th class="n hm">Loose eggs</th><th class="n">Sold</th><th></th></tr></thead><tbody>`+ds.map(d=>`<tr><td>${esc(DOW[dow(d.date)]+' '+dLabel(d.date))}<span class=\"hm\"> ${d.date.slice(0,4)}</span></td><td class="n">${esc(d.collected??'–')}</td><td class="n hm">${esc(d.pcs??'–')}</td><td class="n">${esc(d.sold??(S.sales.some(x=>x.date===d.date)?'by sale':'–'))}</td><td class="n">${acts('days',d.date)}</td></tr>`).join('')+'</tbody></table>'}
+  if(hView==='days'){const ds=F2([...S.days.values()]),bad=new Set(salesCheck().map(x=>x.date));
+    h=`<table class="ledger htab"><thead><tr><th>Date</th><th class="n">Collected</th><th class="n hm">Loose eggs</th><th class="n">Sold</th><th></th></tr></thead><tbody>`+ds.map(d=>`<tr><td>${esc(DOW[dow(d.date)]+' '+dLabel(d.date))}<span class=\"hm\"> ${d.date.slice(0,4)}</span></td><td class="n">${esc(d.collected??'–')}</td><td class="n hm">${esc(d.pcs??'–')}</td><td class="n">${esc(d.sold??(S.sales.some(x=>x.date===d.date)?fN(saleCrates(d.date))+' in sales':'–'))}${bad.has(d.date)?'<span class="hflag" title="Doesn\'t match the sale records">⚠</span>':''}</td><td class="n">${acts('days',d.date)}</td></tr>`).join('')+'</tbody></table>'}
   if(hView==='sales'){const ss=F2(S.sales);
     h=ss.length?`<table class="ledger htab"><thead><tr><th>Date</th><th>Customer</th><th class="n">Crates</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+ss.map(x=>`<tr><td>${esc(DOW[dow(x.date)]+' '+dLabel(x.date))}<span class=\"hm\"> ${x.date.slice(0,4)}</span></td><td>${esc(x.customer)}</td><td class="n">${num(x.crates)}</td><td class="n">${fNaira(num(x.crates)*num(x.price))}</td><td class="n">${acts('sales',x.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No sales recorded yet.</p>'}
   if(hView==='expenses'){const es=F2(S.expenses);
@@ -923,7 +936,7 @@ function openView(kind,id){
   const cell=(l,v)=>v==null||v===''?'':`<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`;let h='';
   if(kind==='days'){const r=facts().find(r=>r.date===id),iv=r?.inv,sl=S.sales.filter(s=>s.date===id),ex=S.expenses.filter(e=>e.date===id),ic=S.income.filter(i=>i.date===id);
     h=`<div class="mini"><h4>Eggs</h4><dl class="dl2">${cell('Crates collected',x.collected)}${cell('Loose eggs',x.pcs)}${cell('Eggs in total',x.collected!=null?fN(num(x.collected)*EGG+num(x.pcs)):'')}${cell('Cracked eggs',x.cracked!=null?fN(x.cracked)+' eggs':'')}</dl></div>
-      <div class="mini"><h4>Sales</h4><dl class="dl2">${cell('Crates sold',r?.sold)}${cell('Egg sales',fNaira(r?.eggRev))}${cell('Customers',sl.length?sl.length:'')}</dl></div>
+      <div class="mini"><h4>Sales</h4><dl class="dl2">${cell('Crates sold',r?.sold)}${x.sold!=null&&x.sold!==''&&firstSale()&&id>=firstSale()?cell('Sales check',(num(x.sold)===saleCrates(id)?'✓ ':'⚠ ')+checkTxt(num(x.sold),saleCrates(id))):''}${cell('Egg sales',fNaira(r?.eggRev))}${cell('Customers',sl.length?sl.length:'')}</dl></div>
       <div class="mini"><h4>Store</h4><dl class="dl2">${cell('Start of day',stockTxt(iv?.open))}${cell('Expected end of day',stockTxt(iv?.expected))}${cell('Counted',iv?.count!=null?stockTxt(iv.count):'Not counted')}${iv?.diff!=null?cell('Difference',(iv.diff>0?'+':'')+stockTxt(iv.diff)):''}${cell('Oldest eggs',iv?.oldest!=null?Math.round(iv.oldest)+' days':'')}</dl></div>
       <div class="mini"><h4>Birds and feed</h4><dl class="dl2">${cell('Birds alive',x.birds)}${cell('Birds died',x.mortality)}${cell('Feed used',x.feed!=null?x.feed+' bags':'')}${cell('Feed per bird',x.feed&&x.birds?fN(x.feed*S.fset.bagKg*1000/x.birds)+' g':'')}${cell('Lay rate',x.birds&&x.collected?((num(x.collected)*EGG+num(x.pcs))/x.birds*100).toFixed(1)+'%':'')}</dl></div>
       ${x.notes?`<div class="mini"><h4>Remarks</h4><p style="margin:0">${esc(x.notes)}</p></div>`:''}<div class="mini"><h4>Signature</h4><p style="margin:0">${x.by?'Recorded by <strong>'+esc(x.by)+'</strong>':'No name recorded'}${x.savedAt?' · '+esc(when(x.savedAt)):''}</p></div>
@@ -1120,7 +1133,7 @@ function renderActivity(){const a=S.log||[];if(!a.length)return;$('#activity').i
 let view='overview';
 function render(){
   const rows=facts();
-  if(view==='overview'){renderOverview(rows);renderActivity()}
+  if(view==='overview'){renderOverview(rows);renderActivity();const [ca,cb]=ovRange(rows);renderCheck(ca,cb)}
   if(view==='charts')renderX();
   if(view==='inventory'){if(invView==='eggs')renderInventory(rows);else renderFeed()}
   if(view==='growth')renderGrowth(rows);
