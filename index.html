@@ -221,7 +221,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <section data-v="record">
   <div class="head"><div><h2>Record</h2><p>What would you like to record?</p></div></div>
   <div class="tiles" id="recSeg">
-    <button data-f="days" class="on"><svg viewBox="0 0 24 24"><path d="M12 3c-3.5 0-6 5.5-6 9.5a6 6 0 0 0 12 0C18 8.5 15.5 3 12 3z"/></svg><b>Daily count</b><small>Eggs collected and sold</small></button>
+    <button data-f="days" class="on"><svg viewBox="0 0 24 24"><path d="M12 3c-3.5 0-6 5.5-6 9.5a6 6 0 0 0 12 0C18 8.5 15.5 3 12 3z"/></svg><b>Daily count</b><small>Eggs, feed and birds</small></button>
     <button data-f="sales"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg><b>Sale</b><small>One buyer, one sale</small></button>
     <button data-f="expenses"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><b>Expense</b><small>Feed, drugs, labour…</small></button>
     <button data-f="income"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg><b>Other income</b><small>Manure, old birds…</small></button>
@@ -681,7 +681,6 @@ const L={action:['Bought feed','Counted stock'],feedType:['Layer mash','Grower m
   category:['Feed','Drugs & vaccines','Labour','Fuel & power','Water','Transport','Crates & packaging','Repairs & equipment','Birds','Other'],stream:['Manure','Spent layers (old birds)','Feed bags','Empty crates','Other']};
 const F={
  days:[['date','Date','date',1,'Date'],['collected','Crates collected','int',0,'Eggs','crates'],['pcs','Loose eggs','int',0,'Eggs','eggs'],['cracked','Cracked eggs','int',0,'Eggs','eggs'],
-   ['sold','Crates sold','int','leave empty if each sale is recorded','Sales','crates'],
    ['feed','Feed used','dec',0,'Feed and birds','bags'],['birds','Birds alive','int',0,'Feed and birds','birds'],['mortality','Birds died','int',0,'Feed and birds','birds'],
    ['store','Crates counted','int','count once a week','Store count','crates'],['storePcs','Loose eggs counted','int',0,'Store count','eggs'],
    ['notes','Remarks','text',0,'Sign off'],['by','Your name','text',1,'Sign off']],
@@ -740,8 +739,8 @@ function readForm(f){const kind=f.dataset.kind,o={};
   if(kind==='feed')o.action='Counted stock';
   return o}
 function summary(kind,f){const o=readForm(f);
-  if(kind==='days'){const c=S.sales.filter(s=>s.date===o.date).reduce((a,s)=>a+num(s.crates),0),sold=c||num(o.sold);
-    return `<b>${fN(num(o.collected))}</b> crates${o.pcs?' + '+fN(o.pcs)+' eggs':''} collected · <b>${fN(sold)}</b> sold${sold&&!c?' · '+fNaira(sold*(num(S.days.get(o.date)?.price)||PRICE)):''}`}
+  if(kind==='days'){const c=S.sales.filter(s=>s.date===o.date).reduce((a,s)=>a+num(s.crates),0);
+    return `<b>${fN(num(o.collected))}</b> crates${o.pcs?' + '+fN(o.pcs)+' eggs':''} collected${c?` · <b>${fN(c)}</b> sold in that day's sales`:''}`}
   if(kind==='sales')return o.crates?`<b>${fN(o.crates)}</b> crates × ${fNaira(num(o.price))} = <b>${fNaira(o.crates*num(o.price))}</b>${o.method==='Credit (owes)'?' on credit':''}`:'Enter the crates sold';
   if(kind==='expenses')return o.amount?(o.category==='Feed'&&o.bags?`<b>${fN(o.bags,1)}</b> bags of ${esc(named(o.feedType,o.feedTypeOther))}${o.bagPrice?' × '+fNaira(o.bagPrice):''} = `:'')+`<b>${fNaira(o.amount)}</b>${o.category==='Feed'&&o.bags?'':' for '+esc(named(o.category,o.categoryOther))}`:'Enter the amount';
   if(kind==='feed')return o.bags?`<b>${fN(o.bags,1)}</b> bags counted in store`:'Enter the bags counted';
@@ -763,12 +762,11 @@ function showRecord(){
   const upd=()=>{$('#recSum').innerHTML=summary(recKind,f)};f.addEventListener('input',upd);f.addEventListener('change',upd);
   if(recKind==='days'){fe(f,'date').addEventListener('change',()=>{loadDay(f);upd()});loadDay(f)}upd();
   f.addEventListener('submit',e=>{e.preventDefault();const m=f.querySelector('.msg');guard(async()=>{const o=readForm(f);saveName(o.by);
-    stamp(o);const had=recKind==='days'&&S.days.has(o.date);if(recKind==='days')await db.doc('days/'+o.date).set(o);else await db.collection(recKind).add(o);logAct((had?'Updated ':'Recorded ')+describe(recKind,o),o.by);
+    stamp(o);const had=recKind==='days'&&S.days.has(o.date);keepSold(o,S.days.get(o.date));if(recKind==='days')await db.doc('days/'+o.date).set(o);else await db.collection(recKind).add(o);logAct((had?'Updated ':'Recorded ')+describe(recKind,o),o.by);
     say(m,'Saved '+describe(recKind,o)+'.');if(recKind!=='days')for(const n of ['customer','crates','paid','phone','amount','item','qty'])if(fe(f,n))fe(f,n).value='';upd()},m)});
 }
 function loadDay(f){const d=fe(f,'date').value,x=S.days.get(d);for(const [n] of F.days)if(n!=='date')fe(f,n).value=x&&x[n]!=null?x[n]:(n==='by'?myName():'');
-  if(!x){const prev=[...S.days.values()].filter(v=>v.date<d&&v.birds).sort((a,b)=>a.date<b.date?1:-1)[0];if(prev)fe(f,'birds').value=prev.birds}
-  const c=S.sales.filter(s=>s.date===d).reduce((a,s)=>a+num(s.crates),0);const lab=fe(f,'sold').closest('label').querySelector('.hint');if(lab)lab.textContent=c?c+' crates come from sales recorded that day':'leave empty if each sale is recorded'}
+  if(!x){const prev=[...S.days.values()].filter(v=>v.date<d&&v.birds).sort((a,b)=>a.date<b.date?1:-1)[0];if(prev)fe(f,'birds').value=prev.birds}}
 bindSeg('#recSeg',d=>{recKind=d.f;showRecord()});
 
 /* Edit pop-up */
@@ -779,7 +777,7 @@ function openEdit(kind,id){
   $('#mForm').innerHTML=formHTML(kind,x,'fEdit');const f=$('#fEdit');if(kind==='days')fe(f,'date').readOnly=true;wireOther(f);
   f.querySelector('[data-acts]').innerHTML=`<div class="acts"><button type="button" class="btn del" data-a="del">Delete</button><span style="display:flex;gap:8px"><button type="button" class="btn sec" data-a="close">Cancel</button><button class="btn" type="submit">Save changes</button></span></div><div class="msg"></div>`;
   f.addEventListener('submit',e=>{e.preventDefault();const m=f.querySelector('.msg');guard(async()=>{const o=readForm(f);saveName(o.by);if(kind==='feed'&&x.action==='Bought feed'){o.action=x.action;if(x.price)o.price=x.price}
-    stamp(o);await db.doc(kind+'/'+(kind==='days'?o.date:id)).set(o);logAct('Edited '+describe(kind,o),o.by);closeEdit()},m)});
+    stamp(o);if(kind==='days')keepSold(o,S.days.get(id)||S.days.get(o.date));await db.doc(kind+'/'+(kind==='days'?o.date:id)).set(o);logAct('Edited '+describe(kind,o),o.by);closeEdit()},m)});
   f.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='close')closeEdit();
     if(a==='del'){const b=e.target.closest('button');if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete'}},3000);return}
       guard(async()=>{await db.doc(kind+'/'+id).delete();logAct('Deleted '+describe(kind,x),myName());closeEdit()},f.querySelector('.msg'))}});
@@ -790,6 +788,8 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeEdit()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeEdit()});
 
 
+// older notebook days carry crates sold; the form no longer asks for it, so keep it on save
+const keepSold=(o,old)=>{if(old&&old.sold!=null&&old.sold!==''&&o.sold==null)o.sold=old.sold};
 /* ---------- forecast ---------- */
 const FC={k:'sold',h:28,by:'week'},FCMIN=6,FCZ=1.28;
 const FCG=[['Eggs',['collected','sold','left','pcs','cracked']],['Money',['eggRev','otherInc','income','expense','feedCost','profit','price']],['Birds and feed',['birds','mortality','lay','feed']]];
