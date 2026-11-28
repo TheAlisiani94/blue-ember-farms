@@ -66,6 +66,7 @@ section[data-v]{display:none}section.on{display:block;animation:in .25s ease}
 .chip i{width:9px;height:9px;border-radius:50%;background:var(--line)}
 .chip.on{border-color:var(--ink)}
 .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.tsel select{font-weight:600}.tdates{display:inline-flex;gap:6px;align-items:center;color:var(--mute)}.tdates input{min-height:36px;padding:5px 8px;font-size:14px;width:auto}.tsearch{flex:1 1 200px;max-width:320px;min-height:36px!important;padding:6px 12px!important;font-size:14px!important}.dlbtns{display:flex;gap:6px;margin-left:auto}.btn.sm2{min-height:36px;padding:6px 12px;font-size:14px;gap:6px;display:inline-flex;align-items:center}#hSum{margin:0 0 12px}@media(max-width:600px){.tbar{gap:8px}.tbar .tsel{order:1;flex:1 1 0;min-width:0}.tsel select.sm{width:100%}.tbar .dlbtns{order:2;margin:0}.tbar .tdates{order:3}.tbar .tsearch{order:4;max-width:none;flex-basis:100%}.tdates{display:flex;flex:1 1 100%}.tdates input{flex:1;min-width:0}.gbar{gap:8px}.gbar>.seg{width:100%}.gbar>.seg button{flex:1 0 auto}.gbar .tsel{flex:1 1 100%}}
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .ctl>div>b{display:block;font-size:12px;color:var(--mute);margin-bottom:6px;font-weight:600;text-transform:none}
 form{display:flex;flex-direction:column;gap:18px}form.cf{gap:0}
@@ -276,8 +277,8 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 
 <section data-v="growth">
   <div class="head"><div><h2>Growth</h2><p>Change compares the average per day with the period before, so an unfinished week or month is still fair. Weeks start on Monday.</p></div></div>
-  <div class="filters"><div class="seg" id="gPer"><button data-p="day">Day</button><button data-p="week" class="on">Week</button><button data-p="month">Month</button><button data-p="year">Year</button></div>
-    <div class="seg" id="gMet"><button data-m="sold" class="on">Crates sold</button><button data-m="collected">Collected</button><button data-m="eggRev">Egg sales</button><button data-m="profit">Profit</button></div><span class="period"><select class="sm" id="gRP" aria-label="Dates"><option value="all" selected>All records</option><option value="today">Today</option><option value="yday">Yesterday</option><option value="tw">This week</option><option value="lw">Last week</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="tm">This month</option><option value="lm">Last month</option><option value="90">Last 3 months</option><option value="ty">This year</option><option value="day">A specific day…</option><option value="custom">From – to…</option></select><span id="gRD" hidden><input type="date" id="gROne" aria-label="Day"></span><span id="gRC" hidden><input type="date" id="gRF" aria-label="From"> – <input type="date" id="gRT" aria-label="To"></span></span></div>
+  <div class="filters gbar"><div class="seg" id="gPer"><button data-p="day">Day</button><button data-p="week" class="on">Week</button><button data-p="month">Month</button><button data-p="year">Year</button></div>
+    <div class="seg" id="gMet"><button data-m="sold" class="on">Crates sold</button><button data-m="collected">Collected</button><button data-m="eggRev">Egg sales</button><button data-m="profit">Profit</button></div><span class="tsel"><select class="sm" id="gRP" aria-label="Dates"><option value="all" selected>All records</option><option value="today">Today</option><option value="yday">Yesterday</option><option value="tw">This week</option><option value="lw">Last week</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="tm">This month</option><option value="lm">Last month</option><option value="90">Last 3 months</option><option value="ty">This year</option><option value="day">A specific day…</option><option value="custom">From – to…</option></select></span><span class="tdates" id="gRD" hidden><input type="date" id="gROne" aria-label="Day"></span><span class="tdates" id="gRC" hidden><input type="date" id="gRF" aria-label="From"><span>to</span><input type="date" id="gRT" aria-label="To"></span></div>
   <div class="card scroll"><table id="gTab" class="stack"></table></div>
 </section>
 
@@ -296,7 +297,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <section data-v="history">
   <div class="head"><div><h2>History</h2><p>Pick dates or search. Tap More for full details, or Edit to change or delete.</p></div>
     <div class="seg" id="hSeg"><button data-h="days" class="on">Daily counts</button><button data-h="sales">Sales</button><button data-h="feed">Feed counts</button><button data-h="expenses">Expenses</button><button data-h="income">Other income</button></div></div>
-  <div class="filters"><span class="period"><select class="sm" id="hRP" aria-label="Dates"><option value="all" selected>All records</option><option value="today">Today</option><option value="yday">Yesterday</option><option value="tw">This week</option><option value="lw">Last week</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="tm">This month</option><option value="lm">Last month</option><option value="90">Last 3 months</option><option value="ty">This year</option><option value="day">A specific day…</option><option value="custom">From – to…</option></select><span id="hRD" hidden><input type="date" id="hROne" aria-label="Day"></span><span id="hRC" hidden><input type="date" id="hRF" aria-label="From"> – <input type="date" id="hRT" aria-label="To"></span></span><input type="search" id="hQ" placeholder="Search name, customer, remarks…" aria-label="Search" style="max-width:280px;min-height:36px;padding:6px 12px;font-size:14px"><span class="note" id="hSum" style="margin:0"></span><button class="btn sec" type="button" id="hCsv" style="min-height:36px;padding:6px 14px;font-size:14px;margin-left:auto">Download</button></div>
+  <div class="tbar"><span class="tsel"><select class="sm" id="hRP" aria-label="Dates"><option value="all" selected>All records</option><option value="today">Today</option><option value="yday">Yesterday</option><option value="tw">This week</option><option value="lw">Last week</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="tm">This month</option><option value="lm">Last month</option><option value="90">Last 3 months</option><option value="ty">This year</option><option value="day">A specific day…</option><option value="custom">From – to…</option></select></span><span class="tdates" id="hRD" hidden><input type="date" id="hROne" aria-label="Day"></span><span class="tdates" id="hRC" hidden><input type="date" id="hRF" aria-label="From"><span>to</span><input type="date" id="hRT" aria-label="To"></span><input type="search" id="hQ" class="tsearch" placeholder="Search name, customer, remarks…" aria-label="Search"><span class="dlbtns"><button class="btn sec sm2" type="button" id="hPdf" title="Download as PDF"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>PDF</button><button class="btn sec sm2" type="button" id="hCsv" title="Download as CSV for Excel or Google Sheets"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>CSV</button></span></div><p class="note" id="hSum"></p>
   <div class="card scroll" id="histBody"></div>
 </section>
 </main>
@@ -779,7 +780,7 @@ function renderHistory(){
   let h='';const all=histList(),r=rangeGet('hR');const F2=()=>all.slice(0,400);
   const tot=hView==='days'?`${fN(all.reduce((a,x)=>a+num(x.collected),0))} crates collected · ${fN(all.reduce((a,x)=>a+num(x.sold),0))} sold`:
     hView==='sales'?`${fN(all.reduce((a,x)=>a+num(x.crates),0))} crates · ${fNaira(all.reduce((a,x)=>a+num(x.crates)*num(x.price),0))}`:
-    hView==='feed'?`${all.length} counts`:fNaira(all.reduce((a,x)=>a+num(x.amount),0));
+    hView==='feed'?`${all.length} ${all.length===1?'count':'counts'}`:fNaira(all.reduce((a,x)=>a+num(x.amount),0));
   $('#hSum').textContent=`${all.length} ${all.length===1?'entry':'entries'} · ${tot} · ${rangeTxt(r)}${all.length>400?' · showing the newest 400':''}`;
   if(!all.length){$('#histBody').innerHTML='<p class="note">Nothing recorded in these dates'+($('#hQ').value.trim()?' matching your search':'')+'.</p>';return}
   if(hView==='days'){const ds=F2([...S.days.values()]);
@@ -826,6 +827,69 @@ $('#hCsv').onclick=()=>{const all=histList();if(!all.length)return;
   const csv=[cols.join(','),...all.map(x=>cols.map(c=>q(x[c])).join(','))].join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));const r=rangeGet('hR');
   a.download=`blue-ember-${hView}${r?'-'+r[0]+'_to_'+r[1]:''}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+
+
+/* ---------- PDF (small built-in writer: Helvetica, tables, logo) ---------- */
+let __logoJpg=null;
+function logoJpeg(){if(__logoJpg)return Promise.resolve(__logoJpg);return new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);
+  __logoJpg={w:c.width,h:c.height,b:atob(c.toDataURL('image/jpeg',.92).split(',')[1])};res(__logoJpg)}catch(e){res(null)}};im.onerror=()=>res(null);im.src='lockup.png'})}
+function pdfTable({title,lines,cols,rows,total,fname,logo}){
+  const W=842,H=595,M=32,RH=17,FS=8.5,cv=document.createElement('canvas').getContext('2d');
+  const tx=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/₦/g,'N').replace(/[−–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[\r\n\t]+/g,' ').replace(/[^\x20-\x7e\xa0-\xff]/g,'?');
+  const wd=(v,b,f=FS)=>{cv.font=(b?'bold ':'')+f+'px Arial, Helvetica, sans-serif';return cv.measureText(v).width};
+  const pe=v=>v.replace(/[\\()]/g,'\\$&');
+  const body=rows.map(r=>r.map(tx)),head=cols.map(c=>tx(c.l)),tot=total?total.map(tx):null;
+  let ws=cols.map((c,i)=>Math.min(c.max||200,Math.max(wd(head[i],1),...body.map(r=>wd(r[i],0)),tot?wd(tot[i],1):0))+12);
+  const avail=W-2*M,sum=ws.reduce((a,b)=>a+b,0);
+  if(sum>avail){const flex=ws.map((w,i)=>cols[i].n?0:w),fs=flex.reduce((a,b)=>a+b,0),over=sum-avail;ws=ws.map((w,i)=>flex[i]?Math.max(40,w-over*flex[i]/fs):w)}
+  else ws=ws.map(w=>w*avail/sum);
+  const fit=(v,w,b)=>{if(wd(v,b)<=w-12)return v;while(v.length&&wd(v+'...',b)>w-12)v=v.slice(0,-1);return v+'...'};
+  const pages=[];let ops=[],y;
+  const T=(v,x,yy,f,b,col)=>ops.push(`${col||'0.12 0.15 0.2'} rg BT /${b?'F2':'F1'} ${f} Tf ${x.toFixed(2)} ${yy.toFixed(2)} Td (${pe(v)}) Tj ET`);
+  const rect=(x,yy,w,h,col)=>ops.push(`${col} rg ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+  const row=(cells,bold,fill,col)=>{if(fill)rect(M,y-RH+5,avail,RH,fill);let x=M;cells.forEach((v,i)=>{v=fit(v,ws[i],bold);const tw=wd(v,bold);T(v,cols[i].n?x+ws[i]-6-tw:x+6,y-7,FS,bold,col);x+=ws[i]});y-=RH};
+  const newPage=first=>{if(ops.length)pages.push(ops);ops=[];y=H-M;
+    if(first){if(logo){const h=40,w=logo.w/logo.h*h;ops.push(`q ${w.toFixed(2)} 0 0 ${h} ${M} ${(y-h).toFixed(2)} cm /Im1 Do Q`);T(tx(title),M+w+14,y-17,15,1);lines.forEach((l,i)=>T(tx(l),M+w+14,y-31-i*11,8.5,0,'0.4 0.44 0.5'));y-=Math.max(h,24+lines.length*11)+14}
+      else{T(tx(title),M,y-14,15,1);lines.forEach((l,i)=>T(tx(l),M,y-28-i*11,8.5,0,'0.4 0.44 0.5'));y-=26+lines.length*11+8}}
+    row(head,1,'0.06 0.29 0.49','1 1 1')};
+  newPage(1);
+  body.forEach((r,i)=>{if(y-RH<M+24)newPage(0);row(r,0,i%2?'0.95 0.96 0.98':null)});
+  if(tot){if(y-RH<M+24)newPage(0);ops.push(`0.06 0.29 0.49 RG 0.8 w ${M} ${(y+5).toFixed(2)} m ${W-M} ${(y+5).toFixed(2)} l S`);row(tot,1,null)}
+  pages.push(ops);
+  const gen='Blue Ember Farms · '+new Date().toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  pages.forEach((o,i)=>{const save=ops;ops=o;T(tx(gen),M,M-14,7.5,0,'0.5 0.53 0.58');const pg=`Page ${i+1} of ${pages.length}`;T(pg,W-M-wd(pg,0,7.5),M-14,7.5,0,'0.5 0.53 0.58');ops=save});
+  // assemble
+  const objs=[];const add=v=>(objs.push(v),objs.length);
+  const cat=add(''),pgs=add(''),f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const im=logo?add(`<< /Type /XObject /Subtype /Image /Width ${logo.w} /Height ${logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.b.length} >>\nstream\n${logo.b}\nendstream`):0;
+  const kids=pages.map(o=>{const c=o.join('\n'),ci=add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+    return add(`<< /Type /Page /Parent ${pgs} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >>${im?` /XObject << /Im1 ${im} 0 R >>`:''} >> /Contents ${ci} 0 R >>`)});
+  objs[cat-1]=`<< /Type /Catalog /Pages ${pgs} 0 R >>`;objs[pgs-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];
+  objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info << /Producer (Blue Ember Farms) /Title (${pe(tx(title))}) >> >>\nstartxref\n${xr}\n%%EOF`;
+  const bytes=new Uint8Array(out.length);for(let i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&255;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+$('#hPdf').onclick=async()=>{const all=histList();if(!all.length)return;
+  const r=rangeGet('hR'),q=$('#hQ').value.trim(),fm=new Map(facts().map(x=>[x.date,x])),sumOf=(k)=>all.reduce((a,x)=>a+num(x[k]),0),nf=v=>v==null||v===''?'':fN(num(v)),nf1=v=>v==null||v===''?'':fN(num(v),1),dt=d=>DOW[dow(d)]+' '+dLabel(d)+' '+d.slice(0,4);
+  let cols,rows,total;
+  if(hView==='days'){cols=[{l:'Date'},{l:'Crates collected',n:1},{l:'Loose eggs',n:1},{l:'Cracked eggs',n:1},{l:'Crates sold',n:1},{l:'Birds alive',n:1},{l:'Birds died',n:1},{l:'Feed (bags)',n:1},{l:'Remarks',max:260},{l:'Recorded by',max:120}];
+    const sold=x=>x.sold??fm.get(x.date)?.sold;
+    rows=all.map(x=>[dt(x.date),nf(x.collected),nf(x.pcs),nf(x.cracked),nf(sold(x)),nf(x.birds),nf(x.mortality),nf1(x.feed),x.notes||'',x.by||'']);
+    total=['Total',fN(sumOf('collected')),fN(sumOf('pcs')),fN(sumOf('cracked')),fN(all.reduce((a,x)=>a+num(sold(x)),0)),'',fN(sumOf('mortality')),fN(sumOf('feed'),1),'','']}
+  else if(hView==='sales'){cols=[{l:'Date'},{l:'Customer',max:180},{l:'Type of buyer',max:120},{l:'Crates',n:1},{l:'Price',n:1},{l:'Amount',n:1},{l:'Paid',n:1},{l:'Owed',n:1},{l:'Payment',max:110},{l:'Recorded by',max:110}];
+    const amt=x=>num(x.crates)*num(x.price),paid=x=>x.paid==null||x.paid===''?amt(x):num(x.paid);
+    rows=all.map(x=>[dt(x.date),x.customer||'',named(x.type,x.typeOther),fN(num(x.crates)),fNaira(num(x.price)),fNaira(amt(x)),fNaira(paid(x)),amt(x)-paid(x)>0?fNaira(amt(x)-paid(x)):'',named(x.method,x.methodOther),x.by||'']);
+    const A=all.reduce((a,x)=>a+amt(x),0),P=all.reduce((a,x)=>a+paid(x),0);total=['Total','','',fN(sumOf('crates')),'',fNaira(A),fNaira(P),A-P>0?fNaira(A-P):'','','']}
+  else if(hView==='expenses'){cols=[{l:'Date'},{l:'Category',max:150},{l:'Item',max:200},{l:'Quantity',max:90},{l:'Bags',n:1},{l:'Paid to',max:150},{l:'Amount',n:1},{l:'Recorded by',max:110}];
+    rows=all.map(x=>[dt(x.date),named(x.category,x.categoryOther),x.item||'',x.qty||'',nf1(x.bags),x.payee||'',fNaira(num(x.amount)),x.by||'']);total=['Total','','','',sumOf('bags')?fN(sumOf('bags'),1):'','',fNaira(sumOf('amount')),'']}
+  else if(hView==='income'){cols=[{l:'Date'},{l:'Source',max:180},{l:'Quantity',max:120},{l:'Buyer',max:180},{l:'Amount',n:1},{l:'Recorded by',max:120}];
+    rows=all.map(x=>[dt(x.date),named(x.stream,x.streamOther),x.qty||'',x.buyer||'',fNaira(num(x.amount)),x.by||'']);total=['Total','','','',fNaira(sumOf('amount')),'']}
+  else{cols=[{l:'Date'},{l:'What',max:140},{l:'Bags',n:1},{l:'Remarks',max:320},{l:'Recorded by',max:140}];
+    rows=all.map(x=>[dt(x.date),x.action||'Counted stock',nf1(x.bags),x.remarks||'',x.by||'']);total=null}
+  const names={days:'Daily counts',sales:'Sales',feed:'Feed counts',expenses:'Expenses',income:'Other income'};
+  const lines=[(r?rangeTxt(r):'All records')+(q?' · search: "'+q+'"':''),$('#hSum').textContent.split(' · ').filter(t=>t!==rangeTxt(r)&&!t.startsWith('showing')).join(' · ')];
+  pdfTable({title:'History: '+names[hView],lines,cols,rows,total,logo:await logoJpeg(),fname:`blue-ember-${hView}${r?'-'+r[0]+'_to_'+r[1]:''}.pdf`})};
 
 
 /* ---------- inventory ---------- */
