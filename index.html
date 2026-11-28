@@ -232,7 +232,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 
 <section data-v="inventory">
   <div class="head"><div><h2>Inventory</h2><p id="invSub">Crates in the store: what came in, what went out, and what should be there now.</p></div>
-    <div class="seg" id="invSeg"><button data-v="eggs" class="on">Eggs</button><button data-v="feed">Feed</button></div></div>
+    <div class="seg" id="invSeg"><button data-v="eggs" class="on">Eggs</button><button data-v="feed">Feed</button><button data-v="birds">Birds</button></div></div>
   <div id="invEggs">
   <div id="invBanner"></div>
   <div class="kpis" id="invKpis"></div>
@@ -253,6 +253,17 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
   <div class="card"><div class="ch"><div><h3>Last 7 days</h3><p class="note">Start + bought − used = expected bags.</p></div>
     <button class="btn sec" type="button" id="fdMore">See more</button></div>
     <div class="scroll"><table id="fdTab" class="ledger"></table></div></div>
+  </div>
+  <div id="invBirds" hidden>
+  <div id="bdBanner"></div>
+  <div class="kpis" id="bdKpis"></div>
+  <div class="card"><div class="ch"><div><h3>Birds on the farm</h3><p class="note">Birds at the end of each day. Dots are head counts.</p></div>
+    <div class="cbtns"><select class="sm" id="bdRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select><button class="btn sec" type="button" id="btnBirdOut">Remove birds</button><button class="btn" type="button" id="btnBirdCount">Count the birds</button></div></div>
+    <div class="fig sm"><canvas id="cBirds"></canvas></div>
+    <p class="note" style="margin-top:10px">Birds bought are recorded as an <a href="#record" data-goto="expenses">Expense</a> (category Birds). Deaths go in the <a href="#record" data-goto="days">Daily count</a>. Old birds sold go in <a href="#record" data-goto="income">Other income</a> (Spent layers). Use Remove birds for any that were culled, eaten, given away or went missing.</p></div>
+  <div class="card"><div class="ch"><div><h3>Last 7 days</h3><p class="note">Start + bought (In) − died − sold or removed (Out) = birds.</p></div>
+    <button class="btn sec" type="button" id="bdMore">See more</button></div>
+    <div class="scroll"><table id="bdTab" class="ledger"></table></div></div>
   </div>
 </section>
 
@@ -327,7 +338,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <script>
 {
 const PRICE=5000;
-const S={days:new Map(),sales:[],expenses:[],income:[],feed:[],fset:{reorderDays:7,bagKg:25},canWrite:true};
+const S={days:new Map(),sales:[],expenses:[],income:[],feed:[],birds:[],fset:{reorderDays:7,bagKg:25},canWrite:true};
 let db=null;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -370,6 +381,7 @@ function facts(){
   for(const e of S.expenses){const a=eB.get(e.date)||{t:0,f:0};a.t+=num(e.amount);if(e.category==='Feed')a.f+=num(e.amount);eB.set(e.date,a)}
   for(const i of S.income)iB.set(i.date,(iB.get(i.date)||0)+num(i.amount));
   for(const f of S.feed)if(f.action==='Bought feed'&&num(f.price)){const a=eB.get(f.date)||{t:0,f:0},v=num(f.bags)*num(f.price);a.t+=v;a.f+=v;eB.set(f.date,a)}
+  const bL=new Map(birdLedger().map(r=>[r.date,r.close]));
   const dates=[...S.days.keys(),...sB.keys(),...eB.keys(),...iB.keys()].filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort();
   if(!dates.length)return[];
   const out=[];let d=D(dates[0]),bal=0,q=[];const end=D(dates.at(-1));
@@ -383,7 +395,7 @@ function facts(){
     if(bal<=0)q=[];
     const old=q.filter(b=>(D(k)-D(b.d))/864e5>21).reduce((a,b)=>a+b.e,0);
     out.push({date:k,collected:col,pcs,sold,eggRev:rev,otherInc:oi,expense:ex.t,feedCost:ex.f,mortality:num(x.mortality),cracked:cr,feed:num(x.feed),
-      birds:x.birds!=null&&x.birds!==''?num(x.birds):null,buyers:sl?sl.b:null,store:bal/EGG,rec:S.days.has(k)||!!sl,
+      birds:x.birds!=null&&x.birds!==''?num(x.birds):bL.get(k)??null,buyers:sl?sl.b:null,store:bal/EGG,rec:S.days.has(k)||!!sl,
       inv:{open,inE,outE,lostE,expected,count,diff,close:bal,oldest:q.length?(D(k)-D(q[0].d))/864e5:null,old}});
     d=addD(d,1)}
   return out;
@@ -468,7 +480,7 @@ function renderOverview(rows){
     {l:'Total income',v:sNaira(A.income),full:fNaira(A.income),n:A.otherInc?sNaira(A.otherInc)+' from other income':'Eggs only',c:chg('income'),sp:spark('income')},
     {l:'Expenses',v:sNaira(A.expense),full:fNaira(A.expense),n:A.feedCost?sNaira(A.feedCost)+' on feed':A.expense?'':'None recorded',c:chg('expense'),bad:1,sp:spark('expense')},
     {l:'Profit',v:sNaira(A.profit),full:fNaira(A.profit),n:!A.expense?'No costs recorded yet':A.income?'Margin '+(A.profit/A.income*100).toFixed(0)+'%':'',c:chg('profit'),sp:spark('profit')},
-    {l:'Lay rate',v:A.lay!=null?A.lay.toFixed(1)+'%':'–',n:A.lay!=null?'Eggs per bird per day':'Record birds alive to see this',c:A.lay!=null&&P?.lay?A.lay-P.lay:null,pp:1},
+    {l:'Lay rate',v:A.lay!=null?A.lay.toFixed(1)+'%':'–',n:A.lay!=null?'Eggs per bird per day':'Count the birds on the Inventory page to see this',c:A.lay!=null&&P?.lay?A.lay-P.lay:null,pp:1},
     {l:'Birds died',v:fN(A.mortality),n:A.cracked?fN(A.cracked)+' cracked eggs':'',c:chg('mortality'),bad:1}]:[];
   const sp=a=>{if(!a||a.length<2)return'';const mx=Math.max(...a),mn=Math.min(...a),r=mx-mn||1;return `<svg viewBox="0 0 90 30" aria-hidden="true"><polyline fill="none" stroke="#00aeef" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${a.map((v,i)=>`${(i/(a.length-1)*86+2).toFixed(1)},${(27-(v-mn)/r*24).toFixed(1)}`).join(' ')}"/></svg>`};
   const chip=x=>{if(x.c==null||!isFinite(x.c))return'<span></span>';const good=x.bad?x.c<=0:x.c>=0;return `<span class="chg ${good?'up':'dn'}" title="Average per recorded day, compared with the ${len} days before">${x.c>=0?'▲':'▼'} ${Math.abs(x.c).toFixed(1)}${x.pp?' pts':'%'}</span>`};
@@ -683,11 +695,12 @@ const L={action:['Bought feed','Counted stock'],feedType:['Layer mash','Grower m
   category:['Feed','Drugs & vaccines','Labour','Fuel & power','Water','Transport','Crates & packaging','Repairs & equipment','Birds','Other'],stream:['Manure','Spent layers (old birds)','Feed bags','Empty crates','Other'],
   drugKind:['Vaccine','Drug or antibiotic','Vitamins','Disinfectant','Other'],role:['Farm hand','Supervisor','Security','Casual worker','Other'],period:['Daily','Weekly','Monthly','One-off'],
   fuelType:['Diesel','Petrol','Electricity bill','Cooking gas','Other'],waterSrc:['Water vendor','Water bill','Borehole','Other'],trip:['Delivering eggs','Buying feed','Buying drugs','Other'],
-  packItem:['Egg crates','Cartons','Nylon bags','Other'],workType:['Repair','New equipment','Maintenance'],birdType:['Day-old chicks','Point of lay','Growers','Other']};
+  packItem:['Egg crates','Cartons','Nylon bags','Other'],workType:['Repair','New equipment','Maintenance'],birdType:['Day-old chicks','Point of lay','Growers','Other'],
+  reason:['Culled (sick or weak)','Eaten at the farm','Given away','Missing or stolen','Other']};
 const F={
  days:[['date','Date','date',1,'Date'],['collected','Crates collected','int',0,'Eggs','crates'],['pcs','Loose eggs','int',0,'Eggs','eggs'],['cracked','Cracked eggs','int',0,'Eggs','eggs'],
    ['sold','Total crates sold','int','whole day, to check against the sale records','Sales check','crates'],
-   ['feed','Feed used','dec',0,'Feed and birds','bags'],['birds','Birds alive','int',0,'Feed and birds','birds'],['mortality','Birds died','int',0,'Feed and birds','birds'],
+   ['feed','Feed used','dec',0,'Feed and birds','bags'],['mortality','Birds died','int',0,'Feed and birds','birds'],
    ['notes','Remarks','text',0,'Sign off'],['by','Your name','text',1,'Sign off']],
  sales:[['date','Date','date',1,'Date'],['customer','Customer','text',1,'Buyer'],['phone','Phone','tel',0,'Buyer'],['type','Type of buyer','sel',0,'Buyer'],['typeOther','What type?','other',0,'Buyer'],
    ['crates','Crates','int',1,'Eggs','crates'],['price','Price per crate','money',1,'Eggs'],['grade','Egg grade','sel',0,'Eggs'],['gradeOther','What grade?','other',0,'Eggs'],
@@ -706,7 +719,10 @@ const F={
    ['payee','Paid to','text',0,'Paid to'],
    ['item','Item','text',0,'Details'],['qty','Quantity','text',0,'Details'],['by','Your name','text',1,'Sign off']],
  income:[['date','Date','date',1,'Date'],['stream','Source','sel',0,'Income'],['streamOther','What was sold?','other',0,'Income'],['amount','Amount','money',1,'Income'],
+   ['birdsN','Number of birds sold','int',0,'Birds sold','birds'],
    ['qty','Quantity','text',0,'Details'],['buyer','Buyer','text',0,'Details'],['by','Your name','text',1,'Sign off']],
+ birdcount:[['date','Date','date',1,'Date'],['n','Birds counted','int',1,'Bird count','birds'],['remarks','Remarks','text',0,'Bird count'],['by','Your name','text',1,'Sign off']],
+ birdout:[['date','Date','date',1,'Date'],['n','Number of birds','int',1,'Birds removed','birds'],['reason','Reason','sel',0,'Birds removed'],['reasonOther','What reason?','other',0,'Birds removed'],['remarks','Remarks','text',0,'Birds removed'],['by','Your name','text',1,'Sign off']],
  storecount:[['date','Date','date',1,'Date'],['store','Full crates counted','int',1,'Store count','crates'],['storePcs','Loose eggs counted','int',0,'Store count','eggs'],['by','Your name','text',1,'Sign off']],
  feed:[['date','Date','date',1,'Date'],['bags','Bags counted','dec',1,'Feed count','bags'],['remarks','Remarks','text',0,'Sign off'],['by','Your name','text',1,'Sign off']]};
 const MORE={feed:['More'],days:['Birds','Remarks'],sales:['Details'],expenses:['Details'],income:['Details']};
@@ -716,7 +732,7 @@ let USER=null;const myName=()=>{try{return localStorage.getItem('bef_by')||USER?
 function formHTML(kind,x,id){
   const groups=[];for(const f of F[kind]){let g=groups.find(g=>g.n===f[4]);if(!g)groups.push(g={n:f[4],f:[]});g.f.push(f)}
   const val=n=>x?.[n]??(n==='date'?today():n==='price'?PRICE:n==='by'?myName():'');
-  const PH={product:'e.g. Lasota',dose:'e.g. 2 bottles, 1,000 doses',givenFor:'e.g. Newcastle, Gumboro',usedFor:'e.g. generator, van',waterQty:'e.g. 2 tanks',route:'e.g. farm to Onitsha market',equip:'e.g. drinkers, cage, generator',batch:'e.g. Batch 4',customer:'Name',phone:'Optional',by:'Name',item:'e.g. vaccine',qty:'e.g. 10 bags',payee:'Name',buyer:'Name'};
+  const PH={remarks:'Anything worth noting',product:'e.g. Lasota',dose:'e.g. 2 bottles, 1,000 doses',givenFor:'e.g. Newcastle, Gumboro',usedFor:'e.g. generator, van',waterQty:'e.g. 2 tanks',route:'e.g. farm to Onitsha market',equip:'e.g. drinkers, cage, generator',batch:'e.g. Batch 4',customer:'Name',phone:'Optional',by:'Name',item:'e.g. vaccine',qty:'e.g. 10 bags',payee:'Name',buyer:'Name'};
   const row=([n,l,t,req,g,unit])=>{const v=val(n),r=req===1?' required':'',hint=typeof req==='string'||n==='sold'?`<small class="hint">${esc(typeof req==='string'?req:'')}</small>`:'';
     if(t==='sel'){const cur=x?.[n]||L[n][0];return `<div class="row col"><span class="rl">${esc(l)}</span><div class="pills" role="radiogroup" aria-label="${esc(l)}">${L[n].map(o=>`<label class="pill"><input type="radio" name="${n}" value="${esc(o)}"${o===cur?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div></div>`}
     if(t==='other')return `<label class="row" data-other-of="${n.replace('Other','')}"><span class="rl">${esc(l)}</span><span class="rv"><input type="text" name="${n}" maxlength="60" placeholder="Type it here" value="${esc(x?.[n]??'')}"></span></label>`;
@@ -737,6 +753,7 @@ function wireOther(f){
     const s=e.target.closest('[data-st]');if(s){const i=s.parentElement.querySelector('input'),st=Number(i.step)||1;i.value=Math.max(0,num(i.value)+st*Number(s.dataset.st));i.dispatchEvent(new Event('input',{bubbles:true}))}});
   di.addEventListener('change',marks);marks();
   if(di.readOnly)f.querySelectorAll('[data-day]').forEach(b=>b.hidden=true);
+  if(f.dataset.kind==='income'){const g=f.querySelector('[data-g="Birds sold"]'),u=()=>{const on=f.querySelector('input[name=stream]:checked')?.value==='Spent layers (old birds)';g.hidden=!on;fe(f,'birdsN').required=on};f.querySelectorAll('input[name=stream]').forEach(r=>r.addEventListener('change',u));u()}
   if(f.dataset.kind==='expenses'){
     const cats=L.category.filter(c=>c!=='Other'),REQ={Feed:['bags'],'Drugs & vaccines':['product'],'Repairs & equipment':['equip'],Birds:['birdsN']};
     const PAYEE={Feed:'Supplier','Drugs & vaccines':'Supplier or vet',Labour:'Worker',Transport:'Driver or transporter','Crates & packaging':'Supplier','Repairs & equipment':'Done by or bought from',Birds:'Hatchery or seller'};
@@ -799,7 +816,6 @@ function showRecord(){
     say(m,'Saved '+describe(recKind,o)+'.');if(recKind!=='days')for(const n of ['customer','crates','paid','phone','amount','item','qty'])if(fe(f,n))fe(f,n).value='';upd()},m)});
 }
 function loadDay(f){const d=fe(f,'date').value,x=S.days.get(d);for(const [n] of F.days)if(n!=='date')fe(f,n).value=x&&x[n]!=null?x[n]:(n==='by'?myName():'');
-  if(!x){const prev=[...S.days.values()].filter(v=>v.date<d&&v.birds).sort((a,b)=>a.date<b.date?1:-1)[0];if(prev)fe(f,'birds').value=prev.birds}
   const c=saleCrates(d),h=fe(f,'sold')?.closest('label')?.querySelector('.hint');if(h)h.textContent=c?`sale records so far: ${fN(c)} crates`:'whole day, to check against the sale records'}
 bindSeg('#recSeg',d=>{recKind=d.f;showRecord()});
 
@@ -824,7 +840,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeEdi
 
 
 // store counts are made on the Inventory page but live on the day's record, so keep them when the daily count is saved
-const keepStore=(o,old)=>{if(!old)return;for(const f of ['store','storePcs'])if(old[f]!=null&&old[f]!==''&&o[f]==null)o[f]=old[f]};
+const keepStore=(o,old)=>{if(!old)return;for(const f of ['store','storePcs','birds'])if(old[f]!=null&&old[f]!==''&&o[f]==null)o[f]=old[f]};
 /* ---------- sales check: daily total vs sale records ---------- */
 const firstSale=()=>S.sales.reduce((m,x)=>!m||x.date<m?x.date:m,null);
 const saleCrates=d=>S.sales.filter(s=>s.date===d).reduce((a,s)=>a+num(s.crates),0);
@@ -905,7 +921,7 @@ function renderForecast(rows){
   const m=mods[FC.k],name=M[FC.k].l;
   const gap=Math.round((D(today())-D(last))/864e5);
   if(!m.ready){$('#fcKpis').innerHTML='';$('#fcCard').hidden=true;
-    $('#fcMsg').innerHTML=`<div class="card"><h3>${esc(name)}</h3><p style="margin:6px 0 0">${m.weeks?`There ${m.weeks===1?'is':'are'} ${m.weeks} week${m.weeks===1?'':'s'} of records so far. The forecast needs ${FCMIN}, so it will appear here by itself after about ${m.need} more week${m.need===1?'':'s'} of recording.`:`This isn't recorded yet. Once it has been recorded for ${FCMIN} weeks, its forecast will appear here by itself.`}</p>${FC.k==='feed'?'<p class="note" style="margin-top:8px">Record it as Feed used on the Daily count.</p>':FC.k==='birds'||FC.k==='lay'?'<p class="note" style="margin-top:8px">Record Birds alive on the Daily count. Lay rate needs it too.</p>':['expense','feedCost','profit'].includes(FC.k)?'<p class="note" style="margin-top:8px">Record costs under Record → Expense. Profit needs them too.</p>':FC.k==='otherInc'?'<p class="note" style="margin-top:8px">Record manure, spent layers and other sales under Record → Other income.</p>':''}</div>`;return}
+    $('#fcMsg').innerHTML=`<div class="card"><h3>${esc(name)}</h3><p style="margin:6px 0 0">${m.weeks?`There ${m.weeks===1?'is':'are'} ${m.weeks} week${m.weeks===1?'':'s'} of records so far. The forecast needs ${FCMIN}, so it will appear here by itself after about ${m.need} more week${m.need===1?'':'s'} of recording.`:`This isn't recorded yet. Once it has been recorded for ${FCMIN} weeks, its forecast will appear here by itself.`}</p>${FC.k==='feed'?'<p class="note" style="margin-top:8px">Record it as Feed used on the Daily count.</p>':FC.k==='birds'||FC.k==='lay'?'<p class="note" style="margin-top:8px">Count the birds on the Inventory page. Lay rate needs it too.</p>':['expense','feedCost','profit'].includes(FC.k)?'<p class="note" style="margin-top:8px">Record costs under Record → Expense. Profit needs them too.</p>':FC.k==='otherInc'?'<p class="note" style="margin-top:8px">Record manure, spent layers and other sales under Record → Other income.</p>':''}</div>`;return}
   $('#fcCard').hidden=false;
   $('#fcMsg').innerHTML=gap>1?`<div class="banner">The latest record is ${dLabel(last)} ${last.slice(0,4)}, so the days since then are forecast too. They'll switch to real figures once they're recorded.</div>`:'';
   const a=fcAhead(m,H),pd=fcSum(m,from,last),ch=pd!=null&&pd>1e-9&&a.perDay>=0?(a.perDay-pd)/pd*100:null;
@@ -971,7 +987,7 @@ function openView(kind,id){
     h=`<div class="mini"><h4>Eggs</h4><dl class="dl2">${cell('Crates collected',x.collected)}${cell('Loose eggs',x.pcs)}${cell('Eggs in total',x.collected!=null?fN(num(x.collected)*EGG+num(x.pcs)):'')}${cell('Cracked eggs',x.cracked!=null?fN(x.cracked)+' eggs':'')}</dl></div>
       <div class="mini"><h4>Sales</h4><dl class="dl2">${cell('Crates sold',r?.sold)}${x.sold!=null&&x.sold!==''&&firstSale()&&id>=firstSale()?cell('Sales check',(num(x.sold)===saleCrates(id)?'✓ ':'⚠ ')+checkTxt(num(x.sold),saleCrates(id))):''}${cell('Egg sales',fNaira(r?.eggRev))}${cell('Customers',sl.length?sl.length:'')}</dl></div>
       <div class="mini"><h4>Store</h4><dl class="dl2">${cell('Start of day',stockTxt(iv?.open))}${cell('Expected end of day',stockTxt(iv?.expected))}${cell('Counted',iv?.count!=null?stockTxt(iv.count):'Not counted')}${iv?.diff!=null?cell('Difference',(iv.diff>0?'+':'')+stockTxt(iv.diff)):''}${cell('Oldest eggs',iv?.oldest!=null?Math.round(iv.oldest)+' days':'')}</dl></div>
-      <div class="mini"><h4>Birds and feed</h4><dl class="dl2">${cell('Birds alive',x.birds)}${cell('Birds died',x.mortality)}${cell('Feed used',x.feed!=null?x.feed+' bags':'')}${cell('Feed per bird',x.feed&&x.birds?fN(x.feed*S.fset.bagKg*1000/x.birds)+' g':'')}${cell('Lay rate',x.birds&&x.collected?((num(x.collected)*EGG+num(x.pcs))/x.birds*100).toFixed(1)+'%':'')}</dl></div>
+      <div class="mini"><h4>Birds and feed</h4><dl class="dl2">${cell('Birds alive',r?.birds!=null?fN(Math.round(r.birds))+(x.birds?'':' (from the bird inventory)'):'')}${cell('Birds died',x.mortality)}${cell('Feed used',x.feed!=null?x.feed+' bags':'')}${cell('Feed per bird',x.feed&&x.birds?fN(x.feed*S.fset.bagKg*1000/x.birds)+' g':'')}${cell('Lay rate',x.birds&&x.collected?((num(x.collected)*EGG+num(x.pcs))/x.birds*100).toFixed(1)+'%':'')}</dl></div>
       ${x.notes?`<div class="mini"><h4>Remarks</h4><p style="margin:0">${esc(x.notes)}</p></div>`:''}<div class="mini"><h4>Signature</h4><p style="margin:0">${x.by?'Recorded by <strong>'+esc(x.by)+'</strong>':'No name recorded'}${x.savedAt?' · '+esc(when(x.savedAt)):''}</p></div>
       ${sl.length?`<div class="mini"><h4>Sales that day</h4><table>${sl.map(s=>`<tr><td>${esc(s.customer)}</td><td class="n">${num(s.crates)} crates</td><td class="n">${fNaira(num(s.crates)*num(s.price))}</td></tr>`).join('')}</table></div>`:''}
       ${ex.length?`<div class="mini"><h4>Expenses that day</h4><table>${ex.map(e=>`<tr><td>${esc(named(e.category,e.categoryOther))}</td><td class="n">${fNaira(num(e.amount))}</td></tr>`).join('')}</table></div>`:''}
@@ -1094,9 +1110,9 @@ function fdLedger(L2,n){const lr=L2.slice(-n).reverse();
     lr.map(r=>`<tr><td style="white-space:nowrap">${esc(DOW[dow(r.date)]+' '+dLabel(r.date))}</td><td class="n hm">${fN(r.open,1)}</td><td class="n">${r.buy?fN(r.buy,1):''}</td><td class="n">${r.used!=null?fN(r.used,1):''}</td><td class="n"><strong>${fN(r.expected,1)}</strong></td><td class="n hm">${r.count!=null?fN(r.count,1):''}</td><td class="n ${r.diff<0?'dn':r.diff>0?'up':''}">${r.diff!=null?(r.diff>0?'+':'')+fN(r.diff,1):''}</td></tr>`).join('')+'</tbody>'}
 function openPop(title,note,html,wide){$('#mTitle').textContent=title;$('#mNote').textContent=note||'';$('#mForm').innerHTML=html;$('#modal').querySelector('.sheet').classList.toggle('wide',!!wide);$('#modal').hidden=false}
 function ledgerPop(kind){const sel=`<select class="sm" id="ledN" aria-label="Rows"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="9999">All records</option></select>`;
-  openPop(kind==='eggs'?'Egg stock ledger':'Feed ledger',kind==='eggs'?'Start + collected − sold − cracked = expected. Crates, with loose eggs after the +.':'Start + bought − used = expected bags.',
+  openPop(kind==='eggs'?'Egg stock ledger':kind==='birds'?'Bird ledger':'Feed ledger',kind==='eggs'?'Start + collected − sold − cracked = expected. Crates, with loose eggs after the +.':kind==='birds'?'Start + bought (In) − died − sold or removed (Out) = birds.':'Start + bought − used = expected bags.',
     `<div style="margin-bottom:10px">${sel}</div><div class="scroll" style="max-height:60vh;overflow:auto"><table id="ledT" class="ledger"></table></div><div class="acts"><span></span><button type="button" class="btn sec" id="ledClose">Close</button></div>`,true);
-  const draw=()=>{const n=+$('#ledN').value;$('#ledT').innerHTML=kind==='eggs'?invLedger(facts(),n):fdLedger(feedLedger(),n)};$('#ledN').onchange=draw;$('#ledClose').onclick=closeEdit;draw()}
+  const draw=()=>{const n=+$('#ledN').value;$('#ledT').innerHTML=kind==='eggs'?invLedger(facts(),n):kind==='birds'?bdLedger(birdLedger(),n):fdLedger(feedLedger(),n)};$('#ledN').onchange=draw;$('#ledClose').onclick=closeEdit;draw()}
 $('#invMore').onclick=()=>ledgerPop('eggs');$('#fdMore').onclick=()=>ledgerPop('feed');
 function formPop(kind,title,note,saveLabel,onSave){openPop(title,note,formHTML(kind,null,'fPop'));const f=$('#fPop');wireOther(f);
   f.querySelector('[data-acts]').innerHTML=`<div class="msg" style="margin:0 0 6px"></div><div class="acts" style="margin-top:4px"><span></span><span style="display:flex;gap:8px"><button type="button" class="btn sec" data-a="close">Cancel</button><button class="btn" type="submit">${esc(saveLabel)}</button></span></div>`;
@@ -1113,10 +1129,52 @@ $('#btnFeedSet').onclick=()=>{openPop('Feed settings','Used to work out the reor
   <div class="msg"></div><div class="acts"><span></span><span style="display:flex;gap:8px"><button type="button" class="btn sec" id="fsClose">Cancel</button><button class="btn" type="submit">Save settings</button></span></div></form>`);
   $('#fsClose').onclick=closeEdit;$('#fFeedSet').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg');guard(async()=>{await db.doc('settings/feed').set({reorderDays:Number(f.reorderDays.value),bagKg:Number(f.bagKg.value)});closeEdit()},m)})};
 
+
+/* ---------- bird inventory ---------- */
+function birdLedger(){
+  const ev=new Map(),g=d=>{let a=ev.get(d);if(!a){a={buy:0,died:0,sold:0,out:0,count:null,why:[]};ev.set(d,a)}return a};
+  for(const x of S.days.values()){if(num(x.mortality))g(x.date).died+=num(x.mortality);if(x.birds!=null&&x.birds!=='')g(x.date).count=num(x.birds)}
+  for(const e of S.expenses)if(e.category==='Birds'&&num(e.birdsN))g(e.date).buy+=num(e.birdsN);
+  for(const i of S.income)if(i.stream==='Spent layers (old birds)'&&num(i.birdsN))g(i.date).sold+=num(i.birdsN);
+  for(const b of S.birds){const a=g(b.date);if(b.action==='Counted')a.count=num(b.n);else if(b.action==='Removed'){a.out+=num(b.n);a.why.push(named(b.reason,b.reasonOther))}}
+  const firstCount=[...ev.entries()].filter(([,a])=>a.count!=null||a.buy).map(([d])=>d).sort()[0];if(!firstCount)return[];
+  const dates=[...ev.keys()].filter(d=>d>=firstCount).sort(),end=[dates.at(-1),today()].sort().at(-1);
+  let d=D(firstCount),bal=0;const out=[];
+  while(iso(d)<=end){const k=iso(d),a=ev.get(k)||{buy:0,died:0,sold:0,out:0,count:null,why:[]},open=bal;
+    bal=Math.max(0,bal+a.buy-a.died-a.sold-a.out);const expected=bal;let diff=null;if(a.count!=null){diff=a.count-bal;bal=a.count}
+    out.push({date:k,open,buy:a.buy,died:a.died,sold:a.sold,out:a.out,why:a.why,expected,count:a.count,diff,close:bal});d=addD(d,1)}
+  return out}
+function bdLedger(L,n){const lr=L.slice(-n).reverse();
+  return `<thead><tr><th>Date</th><th class="n hm">Start</th><th class="n">+ In</th><th class="n">− Died</th><th class="n" title="Sold or removed">− Out</th><th class="n">Birds</th><th class="n hm">Counted</th><th class="n">Diff.</th></tr></thead><tbody>`+
+    lr.map(r=>`<tr><td style="white-space:nowrap">${esc(DOW[dow(r.date)]+' '+dLabel(r.date))}</td><td class="n hm">${fN(r.open)}</td><td class="n">${r.buy?fN(r.buy):''}</td><td class="n">${r.died?fN(r.died):''}</td><td class="n"${r.why.length?` title="${esc(r.why.join(', '))}"`:''}>${r.sold+r.out?fN(r.sold+r.out):''}</td><td class="n"><strong>${fN(r.expected)}</strong></td><td class="n hm">${r.count!=null?fN(r.count):''}</td><td class="n ${r.diff<0?'dn':r.diff>0?'up':''}">${r.diff!=null&&r.date!==L[0].date?(r.diff>0?'+':'')+fN(r.diff):''}</td></tr>`).join('')+'</tbody>'}
+function renderBirds(rows){
+  const L=birdLedger();
+  if(!L.length){$('#bdBanner').innerHTML='<div class="banner">The birds haven\'t been counted yet. Tap <strong>Count the birds</strong> to record how many are on the farm now. From then on, the number updates itself from birds bought, deaths in the Daily count, old birds sold and birds removed.</div>';$('#bdKpis').innerHTML='';$('#bdTab').innerHTML='';charts.cBirds?.destroy();return}
+  $('#bdBanner').innerHTML='';
+  const cur=L.at(-1),lastC=[...L].reverse().find(r=>r.count!=null),c30=iso(addD(D(today()),-29)),m=L.filter(r=>r.date>=c30);
+  const died=m.reduce((a,r)=>a+r.died,0),avgB=m.reduce((a,r)=>a+r.close,0)/Math.max(1,m.length),added=m.reduce((a,r)=>a+r.buy,0),gone=m.reduce((a,r)=>a+r.sold+r.out,0);
+  const r7=rows.filter(r=>r.date>=iso(addD(D(today()),-6))&&r.rec&&r.birds),lay=r7.length?r7.reduce((a,r)=>a+r.collected*EGG+r.pcs,0)/r7.reduce((a,r)=>a+r.birds,0)*100:null;
+  const since=lastC?Math.round((D(today())-D(lastC.date))/864e5):null;
+  const k=[{l:'Birds now',v:fN(cur.close),n:lastC?(since===0?'Counted today':`Counted ${dLabel(lastC.date)}, updated since`):'From birds bought, never counted',c:since!=null&&since>30?['dn','Count again']:null},
+    {l:'Died, last 30 days',v:fN(died),n:avgB?(died/avgB*100).toFixed(1)+'% of the flock':'',bad:1},
+    {l:'Added or left, last 30 days',v:(added?'+'+fN(added):'0')+' / '+(gone?'−'+fN(gone):'0'),n:'Bought / sold or removed'},
+    {l:'Lay rate, last 7 days',v:lay!=null?lay.toFixed(1)+'%':'–',n:lay!=null?'Eggs per bird per day':'Needs daily counts this week'}];
+  $('#bdKpis').innerHTML=k.map(x=>`<div class="kpi"><div class="kh"><span class="l">${esc(x.l)}</span>${x.c?`<span class="chg ${x.c[0]}">${esc(x.c[1])}</span>`:''}</div><span class="v">${esc(x.v)}</span>${x.n?`<span class="note">${esc(x.n)}</span>`:''}</div>`).join('');
+  const rg=$('#bdRange').value,cut=rg==='all'?'':iso(addD(D(today()),-(+rg)+1)),V=L.filter(r=>r.date>=cut);
+  mk('cBirds',{type:'line',data:{labels:V.map(r=>dLabel(r.date)),datasets:[{label:'Birds',data:V.map(r=>r.close),borderColor:'#00aeef',backgroundColor:grad('#00aeef'),fill:true,tension:.25,borderWidth:2.5,
+    pointRadius:V.map(r=>r.count!=null?5:0),pointBackgroundColor:'#f26b21',pointBorderColor:'#f26b21'}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const r=V[c.dataIndex];return ` ${fN(c.raw)} birds`+(r.count!=null?' (counted)':'')},afterLabel:c=>{const r=V[c.dataIndex],a=[];if(r.buy)a.push('+'+fN(r.buy)+' bought');if(r.died)a.push('−'+fN(r.died)+' died');if(r.sold)a.push('−'+fN(r.sold)+' sold');if(r.out)a.push('−'+fN(r.out)+' removed');return a.join(', ')}}}},
+    scales:{x:xAxis(false),...axesFor(['birds'],false,false)}}});
+  $('#bdTab').innerHTML=bdLedger(L,7)}
+$('#bdRange').onchange=()=>render();$('#bdMore').onclick=()=>ledgerPop('birds');
+$('#btnBirdCount').onclick=()=>formPop('birdcount','Count the birds','Count every bird on the farm. The count replaces the estimate, and any difference shows in the ledger.','Save count',async o=>{
+  o.action='Counted';stamp(o);await db.collection('birds').add(o);logAct('Counted the birds: '+fN(o.n)+' on '+dLabel(o.date),o.by)});
+$('#btnBirdOut').onclick=()=>formPop('birdout','Remove birds','For birds culled, eaten, given away or missing. Record deaths in the Daily count and old birds sold in Other income.','Save',async o=>{
+  o.action='Removed';stamp(o);await db.collection('birds').add(o);logAct('Removed '+fN(o.n)+' birds ('+named(o.reason,o.reasonOther)+') on '+dLabel(o.date),o.by)});
 /* ---------- feed inventory ---------- */
 let invView='eggs';
-bindSeg('#invSeg',d=>{invView=d.v;$('#invEggs').hidden=invView!=='eggs';$('#invFeed').hidden=invView!=='feed';
-  $('#invSub').textContent=invView==='eggs'?'Crates in the store: what came in, what went out, and what should be there now.':'Bags of feed: what was bought, what was used, what is left and when to reorder.';render()});
+bindSeg('#invSeg',d=>{invView=d.v;$('#invEggs').hidden=invView!=='eggs';$('#invFeed').hidden=invView!=='feed';$('#invBirds').hidden=invView!=='birds';
+  $('#invSub').textContent=invView==='eggs'?'Crates in the store: what came in, what went out, and what should be there now.':invView==='feed'?'Bags of feed: what was bought, what was used, what is left and when to reorder.':'Birds on the farm: what was added, what died or left, and how many there are now.';render()});
 function feedLedger(){
   const used=new Map(),ev=new Map();
   for(const d of S.days.values())if(d.feed!=null&&d.feed!=='')used.set(d.date,num(d.feed));
@@ -1137,7 +1195,7 @@ function renderFeed(){
   const reorderDate=orderIn!=null?iso(addD(D(today()),Math.max(0,Math.floor(orderIn)))):null;
   const buys=[...S.expenses.filter(e=>e.category==='Feed'&&num(e.bags)&&num(e.amount)).map(e=>({date:e.date,bags:e.bags,price:num(e.bagPrice)||num(e.amount)/num(e.bags),supplier:e.payee})),...S.feed.filter(f=>f.action==='Bought feed'&&num(f.price))].sort((a,b)=>a.date<b.date?1:-1),lastBuy=buys[0];
   const recent=[...S.days.values()].filter(d=>d.date>=iso(addD(D(today()),-30))&&d.feed!=null&&d.feed!==''&&d.collected!=null).sort((a,b)=>a.date<b.date?1:-1).slice(0,14);
-  const birds=[...S.days.values()].filter(d=>d.birds).sort((a,b)=>a.date<b.date?1:-1)[0]?.birds;
+  const birds=birdLedger().at(-1)?.close||null;
   const crates=recent.reduce((a,d)=>a+num(d.collected),0),bagsUsed=recent.reduce((a,d)=>a+num(d.feed),0);
   const status=left==null?['nt','No usage recorded yet']:orderIn<=0?['dn','Order now']:orderIn<=3?['dn','Order soon']:['up','Stock is fine'];
   $('#fdBanner').innerHTML=counted?'':'<div class="banner">The feed has never been counted, so the stock is an estimate starting from zero. Tap Count the feed to record the bags in the store.</div>';
@@ -1145,7 +1203,7 @@ function renderFeed(){
     {l:'Used per day',v:pace?fN(pace,1)+' bags':'–',n:last14.length?'Average of the last '+last14.length+' days recorded':'Record feed used in the Daily count'},
     {l:'Feed will last',v:left!=null?fN(Math.max(0,left),1)+' days':'–',n:left!=null?'At the current rate of use':''},
     {l:'Reorder by',v:reorderDate?(orderIn<=0?'Now':DOW[dow(reorderDate)]+' '+dLabel(reorderDate)):'–',n:'Keeps '+S.fset.reorderDays+' days of feed in hand'},
-    {l:'Feed per bird a day',v:pace&&birds?fN(pace*S.fset.bagKg*1000/birds)+' g':'–',n:birds?fN(birds)+' birds; layers usually eat 110–125 g':'Record birds alive in the Daily count'},
+    {l:'Feed per bird a day',v:pace&&birds?fN(pace*S.fset.bagKg*1000/birds)+' g':'–',n:birds?fN(birds)+' birds; layers usually eat 110–125 g':'Count the birds on the Inventory page'},
     {l:'Feed per crate collected',v:bagsUsed&&crates?fN(bagsUsed/crates,2)+' bags':'–',n:lastBuy&&bagsUsed&&crates?'About '+fNaira(bagsUsed/crates*num(lastBuy.price))+' of feed per crate':'Days with both recorded'},
     {l:'Price per bag (last bought)',v:lastBuy?fNaira(num(lastBuy.price)):'–',n:lastBuy?fN(num(lastBuy.bags),1)+' bags on '+dLabel(lastBuy.date)+(lastBuy.supplier?' from '+lastBuy.supplier:''):'No purchases recorded'}];
   $('#fdKpis').innerHTML=k.map(x=>`<div class="kpi"><span class="l">${esc(x.l)}</span><span class="v">${esc(x.v)}</span>${x.c?`<span><span class="chg ${x.c[0]}">${esc(x.c[1])}</span></span>`:''}<span class="note">${esc(x.n)}</span></div>`).join('');
@@ -1168,7 +1226,7 @@ function render(){
   const rows=facts();
   if(view==='overview'){renderOverview(rows);renderActivity();const [ca,cb]=ovRange(rows);renderCheck(ca,cb)}
   if(view==='charts')renderX();
-  if(view==='inventory'){if(invView==='eggs')renderInventory(rows);else renderFeed()}
+  if(view==='inventory'){if(invView==='eggs')renderInventory(rows);else if(invView==='feed')renderFeed();else renderBirds(rows)}
   if(view==='growth')renderGrowth(rows);
   if(view==='forecast')renderForecast(rows);
   if(view==='customers')renderCustomers(rows);
@@ -1242,6 +1300,7 @@ async function importNotebook(btn){btn.disabled=true;
   sub('expenses',s=>{S.expenses=s.docs.map(d=>({...d.data(),id:d.id}))});
   sub('income',s=>{S.income=s.docs.map(d=>({...d.data(),id:d.id}))});
   sub('feed',s=>{S.feed=s.docs.map(d=>({...d.data(),id:d.id}))});
+  sub('birds',s=>{S.birds=s.docs.map(d=>({...d.data(),id:d.id}))});
   db.collection('log').orderBy('at','desc').limit(30).onSnapshot(s=>{S.log=s.docs.map(d=>d.data());if(view==='overview')renderActivity()},()=>{});
   db.doc('settings/feed').onSnapshot(d=>{if(d.exists){const v=d.data();S.fset={reorderDays:num(v.reorderDays)||7,bagKg:num(v.bagKg)||25}}soon()},()=>{});
 })();
