@@ -213,7 +213,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
     <div class="fig"><canvas id="cOver"></canvas></div>
   </div>
   <div class="grid2">
-    <div class="card"><h3>Average day of the week</h3><p class="note">Crates per weekday, last 90 days</p><div class="fig sm" style="margin-top:10px"><canvas id="cDow"></canvas></div></div>
+    <div class="card"><h3>Average day of the week</h3><p class="note" id="dowNote"></p><div class="fig sm" style="margin-top:10px"><canvas id="cDow"></canvas></div></div>
     <div class="card"><h3>Recent activity</h3><p class="note">Who recorded or changed what, newest first.</p><div id="activity" style="margin-top:8px"><p class="note">Nothing yet.</p></div></div>
     <div class="card"><h3>What is being recorded</h3><p class="note">Last 30 days. The more of these are filled in, the more the charts can show.</p><div id="health" style="margin-top:8px"></div></div>
   </div>
@@ -469,8 +469,7 @@ function renderOverview(rows){
     {l:'Expenses',v:sNaira(A.expense),full:fNaira(A.expense),n:A.feedCost?sNaira(A.feedCost)+' on feed':A.expense?'':'None recorded',c:chg('expense'),bad:1,sp:spark('expense')},
     {l:'Profit',v:sNaira(A.profit),full:fNaira(A.profit),n:!A.expense?'No costs recorded yet':A.income?'Margin '+(A.profit/A.income*100).toFixed(0)+'%':'',c:chg('profit'),sp:spark('profit')},
     {l:'Lay rate',v:A.lay!=null?A.lay.toFixed(1)+'%':'–',n:A.lay!=null?'Eggs per bird per day':'Record birds alive to see this',c:A.lay!=null&&P?.lay?A.lay-P.lay:null,pp:1},
-    {l:'Birds died',v:fN(A.mortality),n:A.cracked?fN(A.cracked)+' cracked eggs':'',c:chg('mortality'),bad:1},
-    {l:'In store at the end',v:endInv?fN(Math.floor(endInv.close/EGG))+' crates':'–',full:endInv?stockTxt(endInv.close):'',n:lc?'Last counted '+dLabel(lc.date):'Estimate, never counted'}]:[];
+    {l:'Birds died',v:fN(A.mortality),n:A.cracked?fN(A.cracked)+' cracked eggs':'',c:chg('mortality'),bad:1}]:[];
   const sp=a=>{if(!a||a.length<2)return'';const mx=Math.max(...a),mn=Math.min(...a),r=mx-mn||1;return `<svg viewBox="0 0 90 30" aria-hidden="true"><polyline fill="none" stroke="#00aeef" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${a.map((v,i)=>`${(i/(a.length-1)*86+2).toFixed(1)},${(27-(v-mn)/r*24).toFixed(1)}`).join(' ')}"/></svg>`};
   const chip=x=>{if(x.c==null||!isFinite(x.c))return'<span></span>';const good=x.bad?x.c<=0:x.c>=0;return `<span class="chg ${good?'up':'dn'}" title="Average per recorded day, compared with the ${len} days before">${x.c>=0?'▲':'▼'} ${Math.abs(x.c).toFixed(1)}${x.pp?' pts':'%'}</span>`};
   $('#kpis').innerHTML=k.length?k.map(x=>`<div class="kpi"><div class="kh"><span class="l">${esc(x.l)}</span>${chip(x)}</div><span class="v" title="${esc(x.full||x.v)}">${esc(x.v)}</span>${x.n?`<span class="note">${esc(x.n)}</span>`:''}${sp(x.sp)?`<div class="ksp">${sp(x.sp)}</div>`:''}</div>`).join(''):'<div class="banner">No records in these dates. Pick another time range.</div>';
@@ -484,10 +483,12 @@ function renderOverview(rows){
   mk('cOver',{type:'bar',data:{labels,datasets:ds},options:{interaction:{mode:'index',intersect:false},
     plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmtU(M[OV.met[c.datasetIndex]].u,c.raw)}`,afterBody:it=>{const g=gs[it[0].dataIndex];return OV.by!=='day'?`${g.days} days`:''}}}},
     scales:{x:xAxis(false),...axesFor(units,false)}}});
-  const cut=iso(addD(D(today()),-90)),r9=rows.filter(r=>r.date>=cut&&r.rec),dw=DOW.map(()=>({s:0,c:0,n:0}));
-  for(const r of r9){const a=dw[dow(r.date)];a.s+=r.sold;a.c+=r.collected;a.n++}
-  mk('cDow',{type:'bar',data:{labels:DOW,datasets:[{label:'Collected',data:dw.map(a=>a.n?a.c/a.n:0),backgroundColor:COL[0],borderRadius:6,maxBarThickness:22},{label:'Sold',data:dw.map(a=>a.n?a.s/a.n:0),backgroundColor:COL[1],borderRadius:6,maxBarThickness:22}]},
-    options:{plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fN(c.raw,1)} crates a day`}}},scales:{x:xAxis(false),...axesFor(['crates'],false)}}});
+  /* weekday pattern: same dates and figures as the chart above */
+  const wr=cur.filter(r=>r.rec),byD=DOW.map((_,i)=>wr.filter(r=>dow(r.date)===i));
+  const dval=(k,rs)=>{if(!rs.length)return null;if(k==='buyers')return rs.reduce((a,r)=>a+(r.buyers?r.buyers.size:0),0)/rs.length;const g=group(rs,'all')[0];return g[k]==null?null:M[k].avg?g[k]:g[k]/g.days};
+  $('#dowNote').textContent=wr.length?`Average per recorded day · ${dLabel(a)} – ${dLabel(b)} ${b.slice(0,4)}`+(byD[6].length<byD[0].length/2?' · Mondays include Sundays':''):'No records in these dates';
+  mk('cDow',{type:'bar',data:{labels:DOW,datasets:OV.met.map(k=>{const col=COL[OVM.indexOf(k)%COL.length];return {label:M[k].l,data:byD.map(rs=>dval(k,rs)),yAxisID:'y'+units.indexOf(M[k].u),backgroundColor:col,borderRadius:6,maxBarThickness:22}})},
+    options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw==null?'–':fmtU(M[OV.met[c.datasetIndex]].u,c.raw)}${M[OV.met[c.datasetIndex]].avg?'':' a day'}`,afterBody:it=>`${byD[it[0].dataIndex].length} days`}}},scales:{x:xAxis(false),...axesFor(units,false)}}});
   const c30=iso(addD(D(today()),-30)),dd=[...S.days.values()].filter(d=>d.date>=c30),n=Math.max(1,dd.length);
   const items=[['Daily counts entered',dd.length,30],['Birds counted',dd.filter(d=>d.birds).length,n],['Feed recorded',dd.filter(d=>d.feed).length,n],['Deaths or cracks noted',dd.filter(d=>d.mortality!=null||d.cracked!=null).length,n],
     ['Store counts (weekly)',dd.filter(d=>d.store!=null&&d.store!=='').length,4],['Sales with customer names',S.sales.filter(s=>s.date>=c30).length,null],['Expenses recorded',S.expenses.filter(e=>e.date>=c30).length,null]];
