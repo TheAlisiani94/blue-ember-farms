@@ -237,7 +237,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
   <div id="invBanner"></div>
   <div class="kpis" id="invKpis"></div>
   <div class="card"><div class="ch"><div><h3>Stock in the store</h3><p class="note">Crates at the end of each day. Dots are physical counts.</p></div>
-    <div class="cbtns"><select class="sm" id="invRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select><button class="btn" type="button" id="btnCount">Count the store</button></div></div>
+    <div class="cbtns"><select class="sm" id="invT" aria-label="Chart type"><option value="area">Area</option><option value="line">Line</option><option value="bar">Bars</option><option value="step">Steps</option></select><select class="sm" id="invRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select><button class="btn" type="button" id="btnCount">Count the store</button></div></div>
     <div class="fig sm"><canvas id="cInv"></canvas></div></div>
   <div class="card"><div class="ch"><div><h3>Last 7 days</h3><p class="note">Start + collected − sold − cracked = expected. Figures are crates, with any loose eggs after the +.</p></div>
     <button class="btn sec" type="button" id="invMore">See more</button></div>
@@ -247,7 +247,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
   <div id="fdBanner"></div>
   <div class="kpis" id="fdKpis"></div>
   <div class="card"><div class="ch"><div><h3>Feed in stock</h3><p class="note">Bags at the end of each day. Dots are physical counts; the dashed line is the reorder level.</p></div>
-    <div class="cbtns"><select class="sm" id="fdRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select><button class="btn sec" type="button" id="btnFeedSet">Settings</button><button class="btn" type="button" id="btnFeedCount">Count the feed</button></div></div>
+    <div class="cbtns"><select class="sm" id="fdT" aria-label="Chart type"><option value="area">Area</option><option value="line">Line</option><option value="bar">Bars</option><option value="step">Steps</option></select><select class="sm" id="fdRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select><button class="btn sec" type="button" id="btnFeedSet">Settings</button><button class="btn" type="button" id="btnFeedCount">Count the feed</button></div></div>
     <div class="fig sm"><canvas id="cFeed"></canvas></div>
     <p class="note" style="margin-top:10px">Feed bought is recorded as an <a href="#record" data-goto="expenses">Expense</a> (category Feed). Bags used each day go in the <a href="#record" data-goto="days">Daily count</a>.</p></div>
   <div class="card"><div class="ch"><div><h3>Last 7 days</h3><p class="note">Start + bought − used = expected bags.</p></div>
@@ -258,7 +258,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
   <div id="bdBanner"></div>
   <div class="kpis" id="bdKpis"></div>
   <div class="card"><div class="ch"><div><h3>Birds on the farm</h3><p class="note">Birds at the end of each day. Dots are head counts. The dashed part, before the first count, is worked out backwards from the deaths and sales recorded.</p></div>
-    <div class="cbtns"><select class="sm" id="bdRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select><button class="btn sec" type="button" id="btnBirdOut">Remove birds</button><button class="btn" type="button" id="btnBirdCount">Count the birds</button></div></div>
+    <div class="cbtns"><select class="sm" id="bdT" aria-label="Chart type"><option value="area">Area</option><option value="line">Line</option><option value="bar">Bars</option><option value="step">Steps</option></select><select class="sm" id="bdRange" aria-label="Dates"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="all">All records</option></select><button class="btn sec" type="button" id="btnBirdOut">Remove birds</button><button class="btn" type="button" id="btnBirdCount">Count the birds</button></div></div>
     <div class="fig sm"><canvas id="cBirds"></canvas></div>
     <p class="note" style="margin-top:10px">Birds bought are recorded as an <a href="#record" data-goto="expenses">Expense</a> (category Birds). Deaths go in the <a href="#record" data-goto="days">Daily count</a>. Old birds sold go in <a href="#record" data-goto="income">Other income</a> (Spent layers). Use Remove birds for any that were culled, eaten, given away or went missing.</p></div>
   <div class="card"><div class="ch"><div><h3>Last 7 days</h3><p class="note">Start + bought (In) − died − sold or removed (Out) = birds.</p></div>
@@ -1094,7 +1094,7 @@ function renderInventory(rows){
   $('#invKpis').innerHTML=k.map(x=>`<div class="kpi"><span class="l">${esc(x.l)}</span><span class="v">${esc(x.v)}</span><span class="note">${esc(x.n)}</span></div>`).join('');
   const rg=$('#invRange').value,sub=rg==='all'?rows:rows.slice(-(+rg));
   mk('cInv',{type:'bar',data:{labels:sub.map(r=>dLabel(r.date)),datasets:[
-    {type:'line',label:'In store (end of day)',data:sub.map(r=>r.inv.close/EGG),borderColor:'#00aeef',backgroundColor:grad('#00aeef'),fill:true,tension:.3,borderWidth:2.5,pointRadius:sub.map(r=>r.inv.count!=null?6:0),pointBackgroundColor:'#f26b21',order:0},
+    stockStyle('invT',{type:'line',label:'In store (end of day)',data:sub.map(r=>r.inv.close/EGG),borderColor:'#00aeef',backgroundColor:grad('#00aeef'),fill:true,tension:.3,borderWidth:2.5,pointRadius:sub.map(r=>r.inv.count!=null?6:0),pointBackgroundColor:'#f26b21',order:0},'#00aeef',sub.map(r=>r.inv.count!=null)),
     {label:'Collected',data:sub.map(r=>r.collected),backgroundColor:'#7a869155',borderRadius:4,maxBarThickness:10,order:1},
     {label:'Sold',data:sub.map(r=>r.sold),backgroundColor:'#f26b2188',borderRadius:4,maxBarThickness:10,order:1}]},
     options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.datasetIndex?fN(c.raw)+' crates':stockTxt(c.raw*EGG)}`,afterBody:it=>{const r=sub[it[0].dataIndex];return r.inv.count!=null?'Counted that day'+(r.inv.diff?` (${r.inv.diff>0?'+':''}${sc(r.inv.diff)} vs expected)`:''):''}}}},
@@ -1130,6 +1130,13 @@ $('#btnFeedSet').onclick=()=>{openPop('Feed settings','Used to work out the reor
   $('#fsClose').onclick=closeEdit;$('#fFeedSet').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg');guard(async()=>{await db.doc('settings/feed').set({reorderDays:Number(f.reorderDays.value),bagKg:Number(f.bagKg.value)});closeEdit()},m)})};
 
 
+
+/* chart type for the inventory stock charts (remembered per chart) */
+const ITYPE={};try{Object.assign(ITYPE,JSON.parse(localStorage.getItem('bef_itype')||'{}'))}catch(e){}
+for(const id of ['invT','fdT','bdT']){const el=$('#'+id);el.value=ITYPE[id]||'area';el.onchange=()=>{ITYPE[id]=el.value;try{localStorage.setItem('bef_itype',JSON.stringify(ITYPE))}catch(e){}render()}}
+function stockStyle(id,d,col,counted){const t=ITYPE[id]||'area';
+  if(t==='bar')return Object.assign(d,{type:'bar',backgroundColor:col+'bb',borderColor:counted.map(c=>c?'#f26b21':col),borderWidth:counted.map(c=>c?2:0),borderRadius:4,maxBarThickness:16,fill:false,segment:undefined});
+  return Object.assign(d,{type:'line',fill:t!=='line',tension:t==='step'?0:.3,stepped:t==='step'?'after':false})}
 /* ---------- bird inventory ---------- */
 function birdLedger(){
   const ev=new Map(),g=d=>{let a=ev.get(d);if(!a){a={buy:0,died:0,sold:0,out:0,count:null,why:[]};ev.set(d,a)}return a};
@@ -1168,8 +1175,8 @@ function renderBirds(rows){
     {l:'Lay rate, last 7 days',v:lay!=null?lay.toFixed(1)+'%':'–',n:lay!=null?'Eggs per bird per day':'Needs daily counts this week'}];
   $('#bdKpis').innerHTML=k.map(x=>`<div class="kpi"><div class="kh"><span class="l">${esc(x.l)}</span>${x.c?`<span class="chg ${x.c[0]}">${esc(x.c[1])}</span>`:''}</div><span class="v">${esc(x.v)}</span>${x.n?`<span class="note">${esc(x.n)}</span>`:''}</div>`).join('');
   const rg=$('#bdRange').value,cut=rg==='all'?'':iso(addD(D(today()),-(+rg)+1)),V=L.filter(r=>r.date>=cut);
-  mk('cBirds',{type:'line',data:{labels:V.map(r=>dLabel(r.date)),datasets:[{label:'Birds',yAxisID:'y0',data:V.map(r=>r.close),borderColor:'#00aeef',backgroundColor:grad('#00aeef'),fill:true,tension:.25,borderWidth:2.5,segment:{borderDash:c=>V[c.p1DataIndex]?.back?[6,5]:undefined},
-    pointRadius:V.map(r=>r.count!=null?5:0),pointBackgroundColor:'#f26b21',pointBorderColor:'#f26b21'}]},
+  mk('cBirds',{type:'line',data:{labels:V.map(r=>dLabel(r.date)),datasets:[stockStyle('bdT',{label:'Birds',yAxisID:'y0',data:V.map(r=>r.close),borderColor:'#00aeef',backgroundColor:grad('#00aeef'),fill:true,tension:.25,borderWidth:2.5,segment:{borderDash:c=>V[c.p1DataIndex]?.back?[6,5]:undefined},
+    pointRadius:V.map(r=>r.count!=null?5:0),pointBackgroundColor:'#f26b21',pointBorderColor:'#f26b21'},'#00aeef',V.map(r=>r.count!=null))]},
     options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const r=V[c.dataIndex];return ` ${fN(c.raw)} birds`+(r.count!=null?' (counted)':r.back?' (worked back from the first count)':'')},afterLabel:c=>{const r=V[c.dataIndex],a=[];if(r.buy)a.push('+'+fN(r.buy)+' bought');if(r.died)a.push('−'+fN(r.died)+' died');if(r.sold)a.push('−'+fN(r.sold)+' sold');if(r.out)a.push('−'+fN(r.out)+' removed');return a.join(', ')}}}},
     scales:{x:xAxis(false),...axesFor(['birds'],false,false)}}});
   $('#bdTab').innerHTML=bdLedger(L,7)}
@@ -1216,7 +1223,7 @@ function renderFeed(){
   $('#fdKpis').innerHTML=k.map(x=>`<div class="kpi"><span class="l">${esc(x.l)}</span><span class="v">${esc(x.v)}</span>${x.c?`<span><span class="chg ${x.c[0]}">${esc(x.c[1])}</span></span>`:''}<span class="note">${esc(x.n)}</span></div>`).join('');
   const rg=$('#fdRange').value,sub=rg==='all'?L2:L2.slice(-(+rg)),lvl=pace*S.fset.reorderDays;
   mk('cFeed',{type:'bar',data:{labels:sub.map(r=>dLabel(r.date)),datasets:[
-    {type:'line',label:'Bags in stock',data:sub.map(r=>r.close),borderColor:'#22a06b',backgroundColor:grad('#22a06b'),fill:true,tension:.3,borderWidth:2.5,pointRadius:sub.map(r=>r.count!=null?6:0),pointBackgroundColor:'#f26b21',order:0},
+    stockStyle('fdT',{type:'line',label:'Bags in stock',data:sub.map(r=>r.close),borderColor:'#22a06b',backgroundColor:grad('#22a06b'),fill:true,tension:.3,borderWidth:2.5,pointRadius:sub.map(r=>r.count!=null?6:0),pointBackgroundColor:'#f26b21',order:0},'#22a06b',sub.map(r=>r.count!=null)),
     ...(lvl?[{type:'line',label:'Reorder level',data:sub.map(()=>lvl),borderColor:'#f26b21',borderDash:[6,5],borderWidth:1.5,pointRadius:0,fill:false,order:0}]:[]),
     {label:'Used',data:sub.map(r=>r.used),backgroundColor:'#7a869166',borderRadius:4,maxBarThickness:10,order:1},
     {label:'Bought',data:sub.map(r=>r.buy||null),backgroundColor:'#00aeef',borderRadius:4,maxBarThickness:10,order:1}]},
