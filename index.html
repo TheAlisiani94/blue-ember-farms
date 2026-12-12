@@ -312,9 +312,8 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </section>
 
 <section data-v="customers">
-  <div class="head"><div><h2>Customers</h2><p>Who buys the most, who is slipping away, and whether supply meets demand.</p></div>
+  <div class="head"><div><h2>Customers</h2><p>Who buys the most, who owes, and who is slipping away.</p></div>
     <div class="seg" id="cPer"><button data-d="30">30 days</button><button data-d="90" class="on">90 days</button><button data-d="0">All time</button></div></div>
-  <div id="demand"></div>
   <div id="custOwed"></div>
   <div class="card" id="custCard">
     <div class="ch"><div><h3>Buyers</h3><p class="note" id="custNote"></p></div></div>
@@ -684,9 +683,6 @@ function renderOwed(){const B=balances(),t=today();
     <div class="scroll"><table class="ledger"><thead><tr><th>Customer</th><th class="n">Owes</th><th>Unpaid since</th><th class="hm">Last payment</th><th></th></tr></thead><tbody>${debtors.map(c=>`<tr data-cust="${esc(c.name)}" style="cursor:pointer"><td><strong>${esc(c.name)}</strong></td><td class="n"><strong>${fNaira(c.bal)}</strong></td><td style="white-space:nowrap">${c.oldest?esc(dLabel(c.oldest))+` <span class="chg ${(D(t)-D(c.oldest))/864e5>30?'dn':'nt'}">${ago(c.oldest)}</span>`:''}</td><td class="hm">${c.lastPay?esc(dLabel(c.lastPay)):'None yet'}</td><td class="n"><button class="rowbtn" data-pay="${esc(c.name)}">Paid</button></td></tr>`).join('')}</tbody></table></div>${ad.length?`<p class="note" style="margin-top:8px">Paid in advance: ${ad.map(c=>esc(c.name)+' '+fNaira(-c.bal)).join(', ')}.</p>`:''}</div>`:(S.payments.length?'<div class="banner">Nobody owes anything right now.</div>':'');}
 function renderCustomers(rows){renderOwed();
   const cut=cDays?iso(addD(D(today()),-cDays)):'0000',sales=S.sales.filter(s=>s.date>=cut),r2=rows.filter(r=>r.date>=cut);
-  const days=Math.max(1,r2.length),col=r2.reduce((a,r)=>a+r.collected,0),sold=r2.reduce((a,r)=>a+r.sold,0);
-  $('#demand').innerHTML=`<div class="kpis"><div class="kpi"><span class="l">Collected per week</span><span class="v">${fN(col/days*7)}</span><span class="note">crates</span></div><div class="kpi"><span class="l">Sold per week</span><span class="v">${fN(sold/days*7)}</span><span class="note">crates</span></div>
-   <div class="kpi"><span class="l">Left over per week</span><span class="v ${col-sold>0?'dn':'up'}">${fN((col-sold)/days*7)}</span><span class="note">${col>sold*1.05?'Producing more than is sold: find more buyers.':sold>col*1.02?'Buyers take more than is collected: room to grow.':'Supply and demand are close to balanced.'}</span></div></div>`;
   const m=new Map();
   for(const s of sales){const k=String(s.customer||'Unnamed').trim().toLowerCase();const c=m.get(k)||{name:String(s.customer||'Unnamed').trim(),crates:0,value:0,paid:0,buys:[]};
     c.crates+=num(s.crates);c.value+=num(s.crates)*num(s.price);c.paid+=num(s.paid);c.buys.push(s.date);c.type=named(s.type,s.typeOther)||c.type;if(s.phone)c.phone=s.phone;m.set(k,c)}
