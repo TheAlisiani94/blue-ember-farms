@@ -69,7 +69,11 @@ section[data-v]{display:none}section.on{display:block;animation:in .25s ease}
 .tbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.tsel select{font-weight:600}.tdates{display:inline-flex;gap:6px;align-items:center;color:var(--mute)}.tdates input{min-height:36px;padding:5px 8px;font-size:14px;width:auto}.tsearch{flex:1 1 200px;max-width:320px;min-height:36px!important;padding:6px 12px!important;font-size:14px!important}.dlbtns{display:flex;gap:6px;margin-left:auto}.btn.sm2{min-height:36px;padding:6px 12px;font-size:14px;gap:6px;display:inline-flex;align-items:center}#hSum{margin:0 0 12px}@media(max-width:600px){.tbar{gap:8px}.tbar .tsel{order:1;flex:1 1 0;min-width:0}.tsel select.sm{width:100%}.tbar .dlbtns{order:2;margin:0}.tbar .tdates{order:3}.tbar .tsearch{order:4;max-width:none;flex-basis:100%}.tdates{display:flex;flex:1 1 100%}.tdates input{flex:1;min-width:0}.gbar{gap:8px}.gbar>.seg{width:100%}.gbar>.seg button{flex:1 0 auto}.gbar .tsel{flex:1 1 100%}}
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .msel{position:relative}.mbtn{width:100%;display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}.mbtn svg{flex:none;color:var(--mute);transition:transform .15s}.mbtn[aria-expanded=true] svg{transform:rotate(180deg)}#xMetSel{display:flex;flex-wrap:wrap;gap:4px 12px}#xMetSel span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#xMetSel i,.mpanel i{width:9px;height:9px;border-radius:50%;flex:none}.mpanel{position:absolute;z-index:30;left:0;top:calc(100% + 6px);width:min(560px,calc(100vw - 32px));max-height:min(60vh,460px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:10px 12px}.mpanel h5{margin:8px 4px 4px;font:600 11px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.mpanel .mg{display:grid;grid-template-columns:1fr 1fr;gap:2px}.mpanel label.mo{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;font:500 14px Inter,sans-serif;color:var(--ink);margin:0}.mpanel label.mo:hover{background:var(--soft)}.mpanel label.mo input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--blue);flex:none}.mpanel label.mo.dis{opacity:.45;cursor:not-allowed}.mfoot{position:sticky;bottom:-10px;background:var(--card);margin-bottom:-10px;padding-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}@media(min-width:760px){.ctl .msel{grid-column:span 2}}@media(max-width:600px){.mpanel{width:100%}.mpanel .mg{grid-template-columns:1fr}}
-.chk{border-color:color-mix(in srgb,#e5484d 45%,var(--line))}.chk h3{color:#e5484d}.hflag{color:#e5484d;font-weight:700;margin-left:4px}.fcall tr[data-k]{cursor:pointer}.fcall tr[data-k]:hover td{background:var(--soft)}.fcall tr.on td{background:var(--soft);font-weight:600}.fctag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--mute);white-space:nowrap}.fctag.ok{color:#22a06b}@media(max-width:600px){.fcall .fctag{white-space:normal}.fcall td:first-child{min-width:96px}}.fcrow-f td{color:var(--ink)}.fcrow-a td{color:var(--mute)}
+.chk{border-color:color-mix(in srgb,#e5484d 45%,var(--line))}.chk h3{color:#e5484d}.hflag{color:#e5484d;font-weight:700;margin-left:4px}.ctab tbody tr{cursor:pointer}.ctab tbody tr:hover td{background:var(--soft)}.ccards{display:none}.ccard{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;color:var(--ink);font:inherit;cursor:pointer}.ccard:last-child{border-bottom:0}.ccard .t{display:flex;justify-content:space-between;align-items:center;gap:8px}.ccard .t b{font-size:15px}.ccard .m{color:var(--mute);font-size:13px;margin-top:4px;line-height:1.45}.ccard .bar{margin-top:6px}
+.trend{font-size:12px;font-weight:700;white-space:nowrap}.trend.up{color:#22a06b}.trend.dn{color:#e5484d}
+.pkpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:4px 0 14px}.pkpis div{background:var(--soft);border-radius:10px;padding:9px 11px}.pkpis span{display:block;font-size:12px;color:var(--mute)}.pkpis b{font-size:16px}
+@media(max-width:600px){.ctab{display:none}.ccards{display:block}#custCard .filters{gap:8px}#custCard .tsel{flex:1 1 calc(50% - 4px)}#custCard .tsel select.sm{width:100%}#custCard #cView{width:100%}#custCard #cView button{flex:1 0 auto}#custCard .tsearch{flex-basis:100%;max-width:none}}
+.fcall tr[data-k]{cursor:pointer}.fcall tr[data-k]:hover td{background:var(--soft)}.fcall tr.on td{background:var(--soft);font-weight:600}.fctag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--mute);white-space:nowrap}.fctag.ok{color:#22a06b}@media(max-width:600px){.fcall .fctag{white-space:normal}.fcall td:first-child{min-width:96px}}.fcrow-f td{color:var(--ink)}.fcrow-a td{color:var(--mute)}
 .ctl>div>b{display:block;font-size:12px;color:var(--mute);margin-bottom:6px;font-weight:600;text-transform:none}
 form{display:flex;flex-direction:column;gap:18px}form.cf{gap:0}
 fieldset{border:0;margin:0;padding:0;min-width:0}.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px 16px;align-items:start}.fg .full{grid-column:1/-1}
@@ -311,7 +315,17 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
     <div class="seg" id="cPer"><button data-d="30">30 days</button><button data-d="90" class="on">90 days</button><button data-d="0">All time</button></div></div>
   <div id="demand"></div>
   <div id="custOwed"></div>
-  <div id="custBody"></div>
+  <div class="card" id="custCard">
+    <div class="ch"><div><h3>Buyers</h3><p class="note" id="custNote"></p></div></div>
+    <div class="filters" style="margin:10px 0 12px">
+      <div class="seg" id="cView"><button data-v="list" class="on">List</button><button data-v="rank">Ranking</button><button data-v="share">Share</button><button data-v="pattern">Buying pattern</button></div>
+      <span class="tsel"><select class="sm" id="cSort" aria-label="Sort by"><option value="crates">Most crates</option><option value="value">Most spent</option><option value="n">Most purchases</option><option value="avg">Biggest average purchase</option><option value="last">Bought most recently</option><option value="trend">Fastest growing</option><option value="bal">Owes the most</option><option value="name">Name A–Z</option></select></span>
+      <span class="tsel"><select class="sm" id="cStat" aria-label="Show"><option value="all">All buyers</option><option value="key">Key buyers</option><option value="occ">Occasional</option><option value="up">Buying more</option><option value="down">Buying less</option><option value="slip">Not bought lately</option><option value="new">New (last 2 weeks)</option><option value="owes">Owe money</option></select></span>
+      <input type="search" id="cQ" class="tsearch" placeholder="Find a buyer…" aria-label="Find a buyer">
+    </div>
+    <div id="custViz" hidden><div class="fig" style="height:auto;min-height:320px" id="custFig"><canvas id="cCust"></canvas></div><p class="note" id="custVizNote" style="margin-top:8px"></p></div>
+    <div id="custBody"></div>
+  </div>
 </section>
 
 <section data-v="money">
@@ -666,7 +680,7 @@ function renderOwed(){const B=balances(),t=today();
   const debtors=[...B.values()].filter(c=>c.bal>0.5).sort((a,b)=>b.bal-a.bal),owed=debtors.reduce((a,c)=>a+c.bal,0),ad=[...B.values()].filter(c=>c.bal<-0.5);
   const ago=d=>{const n=Math.round((D(t)-D(d))/864e5);return n<=0?'today':n===1?'1 day':n+' days'};
   $('#custOwed').innerHTML=debtors.length?`<div class="card"><div class="ch"><div><h3>Money owed: ${esc(fNaira(owed))}</h3><p class="note">What each buyer still owes from sales on credit, after any payments recorded. Tap Paid when money comes in.</p></div></div>
-    <div class="scroll"><table class="ledger"><thead><tr><th>Customer</th><th class="n">Owes</th><th>Unpaid since</th><th class="hm">Last payment</th><th></th></tr></thead><tbody>${debtors.map(c=>`<tr><td><strong>${esc(c.name)}</strong></td><td class="n"><strong>${fNaira(c.bal)}</strong></td><td style="white-space:nowrap">${c.oldest?esc(dLabel(c.oldest))+` <span class="chg ${(D(t)-D(c.oldest))/864e5>30?'dn':'nt'}">${ago(c.oldest)}</span>`:''}</td><td class="hm">${c.lastPay?esc(dLabel(c.lastPay)):'None yet'}</td><td class="n"><button class="rowbtn" data-pay="${esc(c.name)}">Paid</button></td></tr>`).join('')}</tbody></table></div>${ad.length?`<p class="note" style="margin-top:8px">Paid in advance: ${ad.map(c=>esc(c.name)+' '+fNaira(-c.bal)).join(', ')}.</p>`:''}</div>`:(S.payments.length?'<div class="banner">Nobody owes anything right now.</div>':'');}
+    <div class="scroll"><table class="ledger"><thead><tr><th>Customer</th><th class="n">Owes</th><th>Unpaid since</th><th class="hm">Last payment</th><th></th></tr></thead><tbody>${debtors.map(c=>`<tr data-cust="${esc(c.name)}" style="cursor:pointer"><td><strong>${esc(c.name)}</strong></td><td class="n"><strong>${fNaira(c.bal)}</strong></td><td style="white-space:nowrap">${c.oldest?esc(dLabel(c.oldest))+` <span class="chg ${(D(t)-D(c.oldest))/864e5>30?'dn':'nt'}">${ago(c.oldest)}</span>`:''}</td><td class="hm">${c.lastPay?esc(dLabel(c.lastPay)):'None yet'}</td><td class="n"><button class="rowbtn" data-pay="${esc(c.name)}">Paid</button></td></tr>`).join('')}</tbody></table></div>${ad.length?`<p class="note" style="margin-top:8px">Paid in advance: ${ad.map(c=>esc(c.name)+' '+fNaira(-c.bal)).join(', ')}.</p>`:''}</div>`:(S.payments.length?'<div class="banner">Nobody owes anything right now.</div>':'');}
 function renderCustomers(rows){renderOwed();
   const cut=cDays?iso(addD(D(today()),-cDays)):'0000',sales=S.sales.filter(s=>s.date>=cut),r2=rows.filter(r=>r.date>=cut);
   const days=Math.max(1,r2.length),col=r2.reduce((a,r)=>a+r.collected,0),sold=r2.reduce((a,r)=>a+r.sold,0);
@@ -682,10 +696,54 @@ function renderCustomers(rows){renderOwed();
     const b=[...new Set(c.buys)].sort();c.n=b.length;c.last=b.at(-1);c.gap=b.length>1?(D(b.at(-1))-D(b[0]))/864e5/(b.length-1):null;
     c.since=(D(t)-D(c.last))/864e5;c.slip=c.gap!=null&&c.since>Math.max(14,c.gap*2)}
   const B=balances();for(const c of list)c.bal=B.get(ckey(c.name))?.bal||0;const owed=[...B.values()].filter(c=>c.bal>0.5).reduce((a,c)=>a+c.bal,0);
-  $('#custBody').innerHTML=`<div class="card scroll"><p class="note" style="margin-bottom:10px">${list.length} customers bought ${fN(tot)} crates. The top ${list.filter(c=>c.tier==='Key buyer').length} take 80% of volume.${owed>0?' Customers owe '+esc(fNaira(owed))+' in total (all time).':''}</p>
-  <table class="stack"><thead><tr><th>Customer</th><th>Type</th><th class="n">Crates</th><th class="n">Share</th><th class="n">Purchases</th><th class="n">Avg / purchase</th><th>Last bought</th><th class="n">Owes</th><th>Status</th></tr></thead><tbody>`+
-  list.map(c=>`<tr><td><strong>${esc(c.name)}</strong>${c.phone?'<br><span class="note">'+esc(c.phone)+'</span>':''}</td><td>${esc(c.type||'')}</td><td class="n">${fN(c.crates)}</td><td class="n">${(c.share*100).toFixed(0)}%<div class="bar"><i style="width:${(c.share/list[0].share*100).toFixed(0)}%"></i></div></td><td class="n">${c.n}</td><td class="n">${fN(c.crates/c.n,1)}</td><td>${esc(dLabel(c.last))}</td><td class="n">${c.bal>0.5?esc(fNaira(c.bal)):''}</td><td><span class="tag ${c.slip?'s':c.tier==='Key buyer'?'k':''}">${c.slip?'Not bought in '+Math.round(c.since)+' days':esc(c.tier)}</span></td></tr>`).join('')+'</tbody></table></div>';
+  // behaviour, from all records (not just the chosen period)
+  const all=custAll(),d30=iso(addD(D(t),-29)),d60=iso(addD(D(t),-59)),inP=d=>d>=cut;
+  for(const c of list){const a=all.get(ckey(c.name));Object.assign(c,{first:a.first,every:a.every,next:a.next,day:a.day,avgPrice:c.value/Math.max(1,c.crates),
+      r30:a.sales.filter(x=>x.date>=d30).reduce((s,x)=>s+num(x.crates),0),p30:a.sales.filter(x=>x.date>=d60&&x.date<d30).reduce((s,x)=>s+num(x.crates),0)});
+    c.trend=c.p30>0?(c.r30-c.p30)/c.p30*100:null;c.isNew=(D(t)-D(c.first))/864e5<=14}
+  const st=$('#cStat').value,q=$('#cQ').value.trim().toLowerCase(),so=$('#cSort').value;
+  const keep=c=>(!q||c.name.toLowerCase().includes(q))&&(st==='all'||st==='key'&&c.tier==='Key buyer'&&!c.slip||st==='occ'&&c.tier==='Occasional'&&!c.slip||st==='up'&&c.trend>10||st==='down'&&c.trend<-10||st==='slip'&&c.slip||st==='new'&&c.isNew||st==='owes'&&c.bal>0.5);
+  const sk={crates:c=>c.crates,value:c=>c.value,n:c=>c.n,avg:c=>c.crates/c.n,last:c=>c.last,trend:c=>c.trend??-1e9,bal:c=>c.bal,name:c=>c.name.toLowerCase()}[so];
+  const V=list.filter(keep).sort((a,b)=>{const x=sk(a),y=sk(b);return so==='name'?(x<y?-1:1):(x<y?1:x>y?-1:0)});
+  const nUp=list.filter(c=>c.trend>10).length,nDn=list.filter(c=>c.trend<-10).length,nSl=list.filter(c=>c.slip).length,nNew=list.filter(c=>c.isNew).length;
+  $('#custNote').textContent=`${list.length} buyers took ${fN(tot)} crates${cDays?' in the last '+cDays+' days':''}. The top ${list.filter(c=>c.tier==='Key buyer').length} take 80% of it.`+
+    (nUp||nDn?` ${nUp} buying more and ${nDn} buying less than the month before.`:'')+(nSl?` ${nSl} haven't bought in a while.`:'')+(nNew&&nNew<list.length?` ${nNew} new in the last 2 weeks.`:'')+' Tap a buyer to see everything they bought and paid.';
+  const stTag=c=>(c.slip?`<span class="tag s">Not bought in ${Math.round(c.since)} days</span>`:`<span class="tag ${c.tier==='Key buyer'?'k':''}">${esc(c.tier)}</span>`)+(c.isNew?' <span class="tag">New</span>':'');
+  const trTag=c=>c.trend==null?'':`<span class="trend ${c.trend>=0?'up':'dn'}" title="Last 30 days vs the 30 before">${c.trend>=0?'▲':'▼'} ${Math.abs(c.trend).toFixed(0)}%</span>`;
+  const every=c=>c.every?'every '+(c.every<1.5?'day':Math.round(c.every)+' days'):'once';
+  const view=cView;$('#custViz').hidden=view==='list';
+  if(!V.length){$('#custBody').innerHTML='<p class="note">No buyers match.</p>';charts.cCust?.destroy();return}
+  if(view==='list'){
+    $('#custBody').innerHTML=`<div class="scroll ctab"><table class="ledger"><thead><tr><th>Buyer</th><th class="n">Crates</th><th class="n">Share</th><th class="n">Spent</th><th class="n">Purchases</th><th class="n">Avg / purchase</th><th>Buys</th><th>Last bought</th><th class="n">Trend</th><th class="n">Owes</th><th>Status</th></tr></thead><tbody>`+
+      V.map(c=>`<tr data-cust="${esc(c.name)}"><td><strong>${esc(c.name)}</strong><br><span class="note">${esc(c.type||'')}</span></td><td class="n">${fN(c.crates)}</td><td class="n">${(c.share*100).toFixed(0)}%<div class="bar"><i style="width:${(c.share/list[0].share*100).toFixed(0)}%"></i></div></td><td class="n">${sNaira(c.value)}</td><td class="n">${c.n}</td><td class="n">${fN(c.crates/c.n,1)}</td><td style="white-space:nowrap">${every(c)}</td><td style="white-space:nowrap">${esc(dLabel(c.last))}</td><td class="n">${trTag(c)}</td><td class="n">${c.bal>0.5?esc(fNaira(c.bal)):''}</td><td>${stTag(c)}</td></tr>`).join('')+'</tbody></table></div>'+
+      `<div class="ccards">${V.map(c=>`<button class="ccard" data-cust="${esc(c.name)}"><div class="t"><b>${esc(c.name)}</b><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${stTag(c)}</span></div><div class="m">${fN(c.crates)} crates · ${(c.share*100).toFixed(0)}% · ${sNaira(c.value)} · ${c.n} purchase${c.n>1?'s':''} ${trTag(c)}<br>Buys ${every(c)} · last ${esc(dLabel(c.last))}${c.bal>0.5?` · <b style="color:#e5484d">owes ${fNaira(c.bal)}</b>`:''}</div><div class="bar"><i style="width:${(c.share/list[0].share*100).toFixed(0)}%"></i></div></button>`).join('')}</div>`;
+    charts.cCust?.destroy();return}
+  $('#custBody').innerHTML='';
+  const fig=$('#custFig'),open=(e,els)=>{if(els.length){const c=view==='share'?Vs[els[0].index]:V2[els[0].index];if(c&&c.name)custPop(c.name)}};
+  let V2=V,Vs=[];
+  if(view==='rank'){V2=V.slice(0,15);const lab={crates:'Crates',value:'Spent',n:'Purchases',avg:'Average crates per purchase',last:'Crates',trend:'Change, last 30 days (%)',bal:'Owes',name:'Crates'}[so];
+    const val=c=>so==='value'?c.value:so==='n'?c.n:so==='avg'?c.crates/c.n:so==='trend'?(c.trend??0):so==='bal'?Math.max(0,c.bal):c.crates;
+    fig.style.height=Math.max(220,V2.length*34+60)+'px';
+    mk('cCust',{type:'bar',data:{labels:V2.map(c=>c.name),datasets:[{label:lab,data:V2.map(val),backgroundColor:V2.map(c=>so==='trend'?((c.trend??0)>=0?'#22a06b':'#e5484d'):c.slip?'#f26b21':c.tier==='Key buyer'?'#00aeef':'#7a8691'),borderRadius:5,maxBarThickness:22}]},
+      options:{indexAxis:'y',onClick:open,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+(['value','bal'].includes(so)?fNaira(c.raw):so==='trend'?c.raw.toFixed(0)+'%':fN(c.raw,so==='avg'?1:0))}}},scales:{x:{grid:{color:'rgba(127,127,127,.15)'},ticks:{callback:v=>['value','bal'].includes(so)?sNaira(v):v}},y:{grid:{display:false},ticks:{autoSkip:false}}}}});
+    $('#custVizNote').textContent=(so==='trend'?'Crates bought in the last 30 days compared with the 30 before.':'Blue: key buyers. Grey: occasional. Orange: not bought lately.')+' Tap a bar to open that buyer.'+(V.length>15?` Showing the top 15 of ${V.length}.`:'')}
+  if(view==='share'){const top=[...V].sort((a,b)=>b.crates-a.crates);Vs=top.slice(0,7);const rest=top.slice(7).reduce((a,c)=>a+c.crates,0);fig.style.height='320px';
+    const pal=['#00aeef','#f26b21','#22a06b','#8e6cef','#e5b000','#e5484d','#0f4a7d','#7a8691'];
+    mk('cCust',{type:'doughnut',data:{labels:[...Vs.map(c=>c.name),...(rest?['Everyone else']:[])],datasets:[{data:[...Vs.map(c=>c.crates),...(rest?[rest]:[])],backgroundColor:pal,borderWidth:0}]},
+      options:{onClick:open,cutout:'58%',plugins:{legend:{position:'right',labels:{usePointStyle:true,boxWidth:8,padding:12}},tooltip:{callbacks:{label:c=>` ${c.label}: ${fN(c.raw)} crates (${(c.raw/top.reduce((a,x)=>a+x.crates,0)*100).toFixed(0)}%)`}}},scales:{}}});
+    const t3=top.slice(0,3).reduce((a,c)=>a+c.crates,0)/Math.max(1,top.reduce((a,c)=>a+c.crates,0))*100;
+    $('#custVizNote').textContent=`The top 3 buyers take ${t3.toFixed(0)}% of crates sold.`+(t3>60?' Losing one of them would hurt, so keep them close and keep looking for more steady buyers.':'')+' Tap a slice to open that buyer.'}
+  if(view==='pattern'){fig.style.height='360px';const mx=Math.max(...V.map(c=>c.value));
+    const xs=V.map(c=>c.n).sort((a,b)=>a-b),ys=V.map(c=>c.crates/c.n).sort((a,b)=>a-b),mxN=xs[Math.floor(xs.length/2)],myA=ys[Math.floor(ys.length/2)];
+    mk('cCust',{type:'bubble',data:{datasets:[{label:'Buyers',data:V.map(c=>({x:c.n,y:c.crates/c.n,r:6+Math.sqrt(c.value/mx)*18})),backgroundColor:V.map(c=>(c.slip?'#f26b21':c.tier==='Key buyer'?'#00aeef':'#7a8691')+'aa'),borderColor:V.map(c=>c.slip?'#f26b21':c.tier==='Key buyer'?'#00aeef':'#7a8691')},
+      {type:'line',label:'mid',data:[{x:mxN,y:0},{x:mxN,y:Math.max(...ys)*1.15}],borderColor:'rgba(127,127,127,.5)',borderDash:[5,5],pointRadius:0,borderWidth:1},
+      {type:'line',label:'mid',data:[{x:0,y:myA},{x:Math.max(...xs)*1.15+1,y:myA}],borderColor:'rgba(127,127,127,.5)',borderDash:[5,5],pointRadius:0,borderWidth:1}]},
+      options:{onClick:(e,els)=>{const el=els.find(x=>x.datasetIndex===0);if(el)custPop(V[el.index].name)},plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex===0,callbacks:{label:c=>{const b=V[c.dataIndex];return ` ${b.name}: ${b.n} purchases, ${fN(b.crates/b.n,1)} crates each, ${sNaira(b.value)}`}}}},
+      scales:{x:{type:'linear',min:0,title:{display:true,text:'How often they buy (purchases)'},grid:{color:'rgba(127,127,127,.12)'}},y:{min:0,title:{display:true,text:'Crates per purchase'},grid:{color:'rgba(127,127,127,.12)'}}}}});
+    const big=V.filter(c=>c.n>=mxN&&c.crates/c.n>=myA).map(c=>c.name),rare=V.filter(c=>c.n<mxN&&c.crates/c.n>=myA).map(c=>c.name);
+    $('#custVizNote').textContent=`Bigger bubbles spent more. Top right buy often and in bulk${big.length?': '+big.slice(0,3).join(', '):''}, so look after them. Top left buy big but rarely${rare.length?': '+rare.slice(0,3).join(', '):''}; a call or delivery offer could make them regulars. Tap a bubble to open that buyer.`}
 }
+
 
 /* ---------- money ---------- */
 function renderMoney(rows){
@@ -869,6 +927,37 @@ function payPop(name){const c=balOf(name);
   const f=$('#fPop');if(name)fe(f,'customer').value=c?c.name:name;if(c&&c.bal>0)fe(f,'amount').value=Math.round(c.bal);
   if(fe(f,'by')&&!fe(f,'by').value)fe(f,'by').value=myName()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(b)payPop(b.dataset.pay)});
+
+/* ---------- one buyer: everything they bought and paid ---------- */
+function custAll(){const m=new Map();
+  for(const x of S.sales){const k=ckey(x.customer);let c=m.get(k);if(!c){c={name:String(x.customer||'').trim()||'Unnamed',sales:[],pays:[]};m.set(k,c)}c.sales.push(x);if(x.type)c.type=named(x.type,x.typeOther);if(x.phone)c.phone=x.phone}
+  for(const p of S.payments){const k=ckey(p.customer);let c=m.get(k);if(!c){c={name:String(p.customer||'').trim(),sales:[],pays:[]};m.set(k,c)}c.pays.push(p)}
+  for(const c of m.values()){const ds=[...new Set(c.sales.map(x=>x.date))].sort();c.first=ds[0]||null;c.last=ds.at(-1)||null;c.every=ds.length>1?(D(ds.at(-1))-D(ds[0]))/864e5/(ds.length-1):null;
+    c.next=c.every&&c.last?iso(addD(D(c.last),Math.round(c.every))):null;const w=[0,0,0,0,0,0,0];for(const d of ds)w[dow(d)]++;const mxw=Math.max(...w);c.day=ds.length>=3&&mxw>=2?DOW[w.indexOf(mxw)]:null}
+  return m}
+function custPop(name){const c=custAll().get(ckey(name));if(!c)return;const b=balOf(name),t=today();
+  const crates=c.sales.reduce((a,x)=>a+num(x.crates),0),value=c.sales.reduce((a,x)=>a+num(x.crates)*num(x.price),0),n=new Set(c.sales.map(x=>x.date)).size;
+  const ev=[...c.sales.map(x=>({date:x.date,k:'sale',x,amt:num(x.crates)*num(x.price),paid:num(x.paid)})),...c.pays.map(p=>({date:p.date,k:'pay',x:p,amt:0,paid:num(p.amount)}))].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.k==='sale'?-1:1);
+  let bal=0;for(const e of ev){bal+=e.amt-e.paid;e.bal=bal}
+  const since=c.last?Math.round((D(t)-D(c.last))/864e5):null,late=c.next&&c.next<t&&since>Math.max(14,(c.every||0)*2);
+  const k=[['Crates bought',fN(crates)],['Total spent',fNaira(value)],['Purchases',fN(n)],['Average purchase',fN(crates/Math.max(1,n),1)+' crates'],['Average price',fNaira(value/Math.max(1,crates))+' a crate'],
+    ['Buys',c.every?'every '+(c.every<1.5?'day':Math.round(c.every)+' days'):'once so far'],['Usual day',c.day||'No pattern yet'],['First bought',c.first?dLabel(c.first)+' '+c.first.slice(0,4):'–'],
+    ['Last bought',c.last?dLabel(c.last)+(since!=null?` (${since===0?'today':since+' days ago'})`:''):'–'],['Next purchase expected',c.next?(late?'Overdue since '+dLabel(c.next):dLabel(c.next)):'–'],['Owes',b&&b.bal>0.5?fNaira(b.bal):b&&b.bal<-0.5?fNaira(-b.bal)+' in advance':'Nothing']];
+  openPop(c.name,[c.type,c.phone].filter(Boolean).join(' · ')||'Buyer',`<div class="pkpis">${k.map(([l,v])=>`<div><span>${esc(l)}</span><b${l==='Owes'&&b&&b.bal>0.5||l.startsWith('Next')&&late?' style="color:#e5484d"':''}>${esc(v)}</b></div>`).join('')}</div>
+    <div class="fig" style="height:200px"><canvas id="cProf"></canvas></div>
+    <h4 style="margin:16px 0 6px">Every sale and payment</h4><div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>What</th><th class="n">Crates</th><th class="n hm">Price</th><th class="n">Amount</th><th class="n">Paid</th><th class="n">Balance</th><th></th></tr></thead><tbody>
+    ${[...ev].reverse().map(e=>`<tr><td style="white-space:nowrap">${esc(DOW[dow(e.date)]+' '+dLabel(e.date))}<span class="hm"> ${e.date.slice(0,4)}</span></td><td>${e.k==='sale'?(e.amt-e.paid>0.5?'Sale <span class="tag s">credit</span>':'Sale'):'Payment <span class="tag k">'+esc(named(e.x.payMethod,e.x.payMethodOther)||'paid')+'</span>'}</td><td class="n">${e.k==='sale'?fN(num(e.x.crates)):''}</td><td class="n hm">${e.k==='sale'?fNaira(num(e.x.price)):''}</td><td class="n">${e.k==='sale'?fNaira(e.amt):''}</td><td class="n">${e.paid?fNaira(e.paid):''}</td><td class="n">${e.bal>0.5?'<strong>'+fNaira(e.bal)+'</strong>':e.bal<-0.5?fNaira(-e.bal)+' cr':'–'}</td><td class="n"><button class="rowbtn" data-edit="${e.k==='sale'?'sales':'payments'}" data-id="${esc(e.x.id)}">Edit</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="acts" style="margin-top:14px"><span>${c.phone?`<a class="btn sec" href="tel:${esc(c.phone)}">Call</a>`:''}</span><span style="display:flex;gap:8px">${b&&b.bal>0.5?`<button class="btn" type="button" data-pay="${esc(c.name)}">Record payment</button>`:''}<button class="btn sec" type="button" data-a="close">Close</button></span></div>`,true);
+  $('#mForm [data-a=close]').onclick=closeEdit;
+  const mo=new Map();for(const x of c.sales){const k=x.date.slice(0,7);mo.set(k,(mo.get(k)||0)+num(x.crates))}
+  const ks=[];if(c.first){let d=D(c.first.slice(0,7)+'-01');const end=t.slice(0,7);while(iso(d).slice(0,7)<=end){ks.push(iso(d).slice(0,7));d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1))}}
+  const byW=ks.length<3,lab=byW?[...new Set(c.sales.map(x=>x.date))].sort():ks;
+  mk('cProf',{type:'bar',data:{labels:byW?lab.map(dLabel):lab.map(k=>MON[+k.slice(5,7)-1]+' '+k.slice(2,4)),datasets:[{label:'Crates',data:byW?lab.map(d=>c.sales.filter(x=>x.date===d).reduce((a,x)=>a+num(x.crates),0)):lab.map(k=>mo.get(k)||0),backgroundColor:'#00aeef',borderRadius:5,maxBarThickness:28}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>' '+fN(x.raw)+' crates'}}},scales:{x:xAxis(false),...axesFor(['crates'],false)}}})}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-cust]');if(r&&!e.target.closest('button[data-pay],a'))custPop(r.dataset.cust)});
+let cView='list';bindSeg('#cView',d=>{cView=d.v;render()});$('#cSort').onchange=()=>render();$('#cStat').onchange=()=>render();$('#cQ').addEventListener('input',()=>render());
+$('#mForm').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b&&b.closest('.ledger'))openEdit(b.dataset.edit,b.dataset.id)});
 /* ---------- sales check: daily total vs sale records ---------- */
 const firstSale=()=>S.sales.reduce((m,x)=>!m||x.date<m?x.date:m,null);
 const saleCrates=d=>S.sales.filter(s=>s.date===d).reduce((a,s)=>a+num(s.crates),0);
