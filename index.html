@@ -173,6 +173,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .health td{padding:8px 4px}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(10,15,20,.45);display:flex;align-items:flex-end;justify-content:center;padding:0}
 .modal[hidden]{display:none}
+.so{display:none}@media(max-width:600px){.so{display:inline}#mForm .ledger td,#mForm .ledger th{padding-inline:4px}#mForm .ledger .rowbtn{padding-inline:6px}}.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:-20px;margin:-20px -20px 0;padding:20px 20px 10px;background:var(--card);z-index:5}.mx{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;margin:-4px -4px 0 0}.mx:hover{background:var(--line)}
 .sheet{background:var(--card);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 @media(min-width:700px){.modal{align-items:center}.sheet{border-radius:20px}}
 .sheet .fgrid{grid-template-columns:1fr}.sheet .fgrp{box-shadow:none}.sheet .grp{grid-template-columns:1fr;gap:8px}.sheet .grp .fg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.ledger td,.ledger th{padding:8px 6px}.htab td:first-child{white-space:nowrap}.htab .rowbtn{padding:6px;min-height:32px}@media(max-width:600px){.ledger .hm{display:none}.ledger{font-size:13px}}
@@ -346,7 +347,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
   <form id="fLogin" style="margin-top:14px;gap:12px"><label>Email<input type="email" name="email" required autocomplete="username"></label><label>Password<input type="password" name="pw" required autocomplete="current-password"></label>
   <button class="btn" type="submit">Sign in</button><button class="rowbtn" type="button" id="forgot" style="align-self:flex-start">Forgot password?</button><div class="msg"></div></form></div></div>
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-  <h3 id="mTitle">Edit entry</h3><p class="note" id="mNote"></p><div id="mForm" style="margin-top:14px"></div>
+  <div class="mhead"><div><h3 id="mTitle">Edit entry</h3><p class="note" id="mNote"></p></div><button type="button" class="mx" id="mX" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="mForm" style="margin-top:14px"></div>
 </div></div>
 
 <script src="firebase-config.js" onerror="void 0"></script>
@@ -903,7 +904,7 @@ function openEdit(kind,id){
   $('#modal').hidden=false;setTimeout(()=>f.querySelector('input:not([readonly]),select')?.focus(),30);
 }
 function closeEdit(){$('#modal').hidden=true;$('#modal .sheet').classList.remove('wide');editing=null}
-$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeEdit()});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeEdit()});$('#mX').onclick=closeEdit;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeEdit()});
 
 
@@ -945,8 +946,8 @@ function custPop(name){const c=custAll().get(ckey(name));if(!c)return;const b=ba
     ['Last bought',c.last?dLabel(c.last)+(since!=null?` (${since===0?'today':since+' days ago'})`:''):'–'],['Next purchase expected',c.next?(late?'Overdue since '+dLabel(c.next):dLabel(c.next)):'–'],['Owes',b&&b.bal>0.5?fNaira(b.bal):b&&b.bal<-0.5?fNaira(-b.bal)+' in advance':'Nothing']];
   openPop(c.name,[c.type,c.phone].filter(Boolean).join(' · ')||'Buyer',`<div class="pkpis">${k.map(([l,v])=>`<div><span>${esc(l)}</span><b${l==='Owes'&&b&&b.bal>0.5||l.startsWith('Next')&&late?' style="color:#e5484d"':''}>${esc(v)}</b></div>`).join('')}</div>
     <div class="fig" style="height:200px"><canvas id="cProf"></canvas></div>
-    <h4 style="margin:16px 0 6px">Every sale and payment</h4><div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>What</th><th class="n">Crates</th><th class="n hm">Price</th><th class="n">Amount</th><th class="n">Paid</th><th class="n">Balance</th><th></th></tr></thead><tbody>
-    ${[...ev].reverse().map(e=>`<tr><td style="white-space:nowrap">${esc(DOW[dow(e.date)]+' '+dLabel(e.date))}<span class="hm"> ${e.date.slice(0,4)}</span></td><td>${e.k==='sale'?(e.amt-e.paid>0.5?'Sale <span class="tag s">credit</span>':'Sale'):'Payment <span class="tag k">'+esc(named(e.x.payMethod,e.x.payMethodOther)||'paid')+'</span>'}</td><td class="n">${e.k==='sale'?fN(num(e.x.crates)):''}</td><td class="n hm">${e.k==='sale'?fNaira(num(e.x.price)):''}</td><td class="n">${e.k==='sale'?fNaira(e.amt):''}</td><td class="n">${e.paid?fNaira(e.paid):''}</td><td class="n">${e.bal>0.5?'<strong>'+fNaira(e.bal)+'</strong>':e.bal<-0.5?fNaira(-e.bal)+' cr':'–'}</td><td class="n"><button class="rowbtn" data-edit="${e.k==='sale'?'sales':'payments'}" data-id="${esc(e.x.id)}">Edit</button></td></tr>`).join('')}
+    <h4 style="margin:16px 0 6px">Every sale and payment <span class="note" style="font-weight:400">· tap one to edit it</span></h4><div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>What</th><th class="n hm">Crates</th><th class="n hm">Price</th><th class="n">Amount</th><th class="n">Paid</th><th class="n">Balance</th><th class="hm"></th></tr></thead><tbody>
+    ${[...ev].reverse().map(e=>`<tr data-ek="${e.k==='sale'?'sales':'payments'}" data-eid="${esc(e.x.id)}" style="cursor:pointer"><td style="white-space:nowrap"><span class="hm">${esc(DOW[dow(e.date)])} </span>${esc(dLabel(e.date))}<span class="hm"> ${e.date.slice(0,4)}</span></td><td>${e.k==='sale'?(`Sale<span class="so"> · ${fN(num(e.x.crates))} cr</span>`+(e.amt-e.paid>0.5?' <span class="tag s">credit</span>':'')):'Payment <span class="tag k">'+esc(named(e.x.payMethod,e.x.payMethodOther)||'paid')+'</span>'}</td><td class="n hm">${e.k==='sale'?fN(num(e.x.crates)):''}</td><td class="n hm">${e.k==='sale'?fNaira(num(e.x.price)):''}</td><td class="n">${e.k==='sale'?fNaira(e.amt):''}</td><td class="n">${e.paid?fNaira(e.paid):''}</td><td class="n">${e.bal>0.5?'<strong>'+fNaira(e.bal)+'</strong>':e.bal<-0.5?fNaira(-e.bal)+' cr':'–'}</td><td class="n hm"><button class="rowbtn" data-edit="${e.k==='sale'?'sales':'payments'}" data-id="${esc(e.x.id)}">Edit</button></td></tr>`).join('')}
     </tbody></table></div>
     <div class="acts" style="margin-top:14px"><span>${c.phone?`<a class="btn sec" href="tel:${esc(c.phone)}">Call</a>`:''}</span><span style="display:flex;gap:8px">${b&&b.bal>0.5?`<button class="btn" type="button" data-pay="${esc(c.name)}">Record payment</button>`:''}<button class="btn sec" type="button" data-a="close">Close</button></span></div>`,true);
   $('#mForm [data-a=close]').onclick=closeEdit;
@@ -957,7 +958,7 @@ function custPop(name){const c=custAll().get(ckey(name));if(!c)return;const b=ba
     options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>' '+fN(x.raw)+' crates'}}},scales:{x:xAxis(false),...axesFor(['crates'],false)}}})}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-cust]');if(r&&!e.target.closest('button[data-pay],a'))custPop(r.dataset.cust)});
 let cView='list';bindSeg('#cView',d=>{cView=d.v;render()});$('#cSort').onchange=()=>render();$('#cStat').onchange=()=>render();$('#cQ').addEventListener('input',()=>render());
-$('#mForm').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b&&b.closest('.ledger'))openEdit(b.dataset.edit,b.dataset.id)});
+$('#mForm').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b&&b.closest('.ledger')){openEdit(b.dataset.edit,b.dataset.id);return}const r=e.target.closest('tr[data-ek]');if(r)openEdit(r.dataset.ek,r.dataset.eid)});
 /* ---------- sales check: daily total vs sale records ---------- */
 const firstSale=()=>S.sales.reduce((m,x)=>!m||x.date<m?x.date:m,null);
 const saleCrates=d=>S.sales.filter(s=>s.date===d).reduce((a,s)=>a+num(s.crates),0);
