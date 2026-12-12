@@ -226,6 +226,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
     <button data-f="sales"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg><b>Sale</b><small>One buyer, one sale</small></button>
     <button data-f="expenses"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><b>Expense</b><small>Feed, drugs, labour…</small></button>
     <button data-f="income"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg><b>Other income</b><small>Manure, old birds…</small></button>
+    <button data-f="payments"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg><b>Payment</b><small>A buyer paying what they owe</small></button>
   </div>
   <div class="card" id="recCard"><div id="recForm"></div></div>
 </section>
@@ -309,6 +310,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
   <div class="head"><div><h2>Customers</h2><p>Who buys the most, who is slipping away, and whether supply meets demand.</p></div>
     <div class="seg" id="cPer"><button data-d="30">30 days</button><button data-d="90" class="on">90 days</button><button data-d="0">All time</button></div></div>
   <div id="demand"></div>
+  <div id="custOwed"></div>
   <div id="custBody"></div>
 </section>
 
@@ -319,7 +321,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 
 <section data-v="history">
   <div class="head"><div><h2>History</h2><p>Pick dates or search. Tap More for full details, or Edit to change or delete.</p></div>
-    <div class="seg" id="hSeg"><button data-h="days" class="on">Daily counts</button><button data-h="sales">Sales</button><button data-h="feed">Feed counts</button><button data-h="expenses">Expenses</button><button data-h="income">Other income</button></div></div>
+    <div class="seg" id="hSeg"><button data-h="days" class="on">Daily counts</button><button data-h="sales">Sales</button><button data-h="feed">Feed counts</button><button data-h="expenses">Expenses</button><button data-h="income">Other income</button><button data-h="payments">Payments</button></div></div>
   <div class="tbar"><span class="tsel"><select class="sm" id="hRP" aria-label="Dates"><option value="all" selected>All records</option><option value="today">Today</option><option value="yday">Yesterday</option><option value="tw">This week</option><option value="lw">Last week</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="tm">This month</option><option value="lm">Last month</option><option value="90">Last 3 months</option><option value="ty">This year</option><option value="day">A specific day…</option><option value="custom">From – to…</option></select></span><span class="tdates" id="hRD" hidden><input type="date" id="hROne" aria-label="Day"></span><span class="tdates" id="hRC" hidden><input type="date" id="hRF" aria-label="From"><span>to</span><input type="date" id="hRT" aria-label="To"></span><input type="search" id="hQ" class="tsearch" placeholder="Search name, customer, remarks…" aria-label="Search"><span class="dlbtns"><button class="btn sec sm2" type="button" id="hPdf" title="Download as PDF"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>PDF</button><button class="btn sec sm2" type="button" id="hCsv" title="Download as CSV for Excel or Google Sheets"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>CSV</button></span></div><p class="note" id="hSum"></p>
   <div class="card scroll" id="histBody"></div>
 </section>
@@ -338,7 +340,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <script>
 {
 const PRICE=5000;
-const S={days:new Map(),sales:[],expenses:[],income:[],feed:[],birds:[],fset:{reorderDays:7,bagKg:25},canWrite:true};
+const S={days:new Map(),sales:[],expenses:[],income:[],feed:[],birds:[],payments:[],fset:{reorderDays:7,bagKg:25},canWrite:true};
 let db=null;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -659,7 +661,13 @@ function renderGrowth(rows){
 
 /* ---------- customers ---------- */
 let cDays=90;
-function renderCustomers(rows){
+/* money owed box on Customers */
+function renderOwed(){const B=balances(),t=today();
+  const debtors=[...B.values()].filter(c=>c.bal>0.5).sort((a,b)=>b.bal-a.bal),owed=debtors.reduce((a,c)=>a+c.bal,0),ad=[...B.values()].filter(c=>c.bal<-0.5);
+  const ago=d=>{const n=Math.round((D(t)-D(d))/864e5);return n<=0?'today':n===1?'1 day':n+' days'};
+  $('#custOwed').innerHTML=debtors.length?`<div class="card"><div class="ch"><div><h3>Money owed: ${esc(fNaira(owed))}</h3><p class="note">What each buyer still owes from sales on credit, after any payments recorded. Tap Paid when money comes in.</p></div></div>
+    <div class="scroll"><table class="ledger"><thead><tr><th>Customer</th><th class="n">Owes</th><th>Unpaid since</th><th class="hm">Last payment</th><th></th></tr></thead><tbody>${debtors.map(c=>`<tr><td><strong>${esc(c.name)}</strong></td><td class="n"><strong>${fNaira(c.bal)}</strong></td><td style="white-space:nowrap">${c.oldest?esc(dLabel(c.oldest))+` <span class="chg ${(D(t)-D(c.oldest))/864e5>30?'dn':'nt'}">${ago(c.oldest)}</span>`:''}</td><td class="hm">${c.lastPay?esc(dLabel(c.lastPay)):'None yet'}</td><td class="n"><button class="rowbtn" data-pay="${esc(c.name)}">Paid</button></td></tr>`).join('')}</tbody></table></div>${ad.length?`<p class="note" style="margin-top:8px">Paid in advance: ${ad.map(c=>esc(c.name)+' '+fNaira(-c.bal)).join(', ')}.</p>`:''}</div>`:(S.payments.length?'<div class="banner">Nobody owes anything right now.</div>':'');}
+function renderCustomers(rows){renderOwed();
   const cut=cDays?iso(addD(D(today()),-cDays)):'0000',sales=S.sales.filter(s=>s.date>=cut),r2=rows.filter(r=>r.date>=cut);
   const days=Math.max(1,r2.length),col=r2.reduce((a,r)=>a+r.collected,0),sold=r2.reduce((a,r)=>a+r.sold,0);
   $('#demand').innerHTML=`<div class="kpis"><div class="kpi"><span class="l">Collected per week</span><span class="v">${fN(col/days*7)}</span><span class="note">crates</span></div><div class="kpi"><span class="l">Sold per week</span><span class="v">${fN(sold/days*7)}</span><span class="note">crates</span></div>
@@ -673,10 +681,10 @@ function renderCustomers(rows){
   for(const c of list){run+=c.crates;c.share=c.crates/tot;c.tier=run-c.crates<tot*.8?'Key buyer':'Occasional';
     const b=[...new Set(c.buys)].sort();c.n=b.length;c.last=b.at(-1);c.gap=b.length>1?(D(b.at(-1))-D(b[0]))/864e5/(b.length-1):null;
     c.since=(D(t)-D(c.last))/864e5;c.slip=c.gap!=null&&c.since>Math.max(14,c.gap*2)}
-  const owed=list.reduce((a,c)=>a+Math.max(0,c.value-c.paid),0);
-  $('#custBody').innerHTML=`<div class="card scroll"><p class="note" style="margin-bottom:10px">${list.length} customers bought ${fN(tot)} crates. The top ${list.filter(c=>c.tier==='Key buyer').length} take 80% of volume.${owed>0?' Customers owe '+esc(fNaira(owed))+' in total.':''}</p>
+  const B=balances();for(const c of list)c.bal=B.get(ckey(c.name))?.bal||0;const owed=[...B.values()].filter(c=>c.bal>0.5).reduce((a,c)=>a+c.bal,0);
+  $('#custBody').innerHTML=`<div class="card scroll"><p class="note" style="margin-bottom:10px">${list.length} customers bought ${fN(tot)} crates. The top ${list.filter(c=>c.tier==='Key buyer').length} take 80% of volume.${owed>0?' Customers owe '+esc(fNaira(owed))+' in total (all time).':''}</p>
   <table class="stack"><thead><tr><th>Customer</th><th>Type</th><th class="n">Crates</th><th class="n">Share</th><th class="n">Purchases</th><th class="n">Avg / purchase</th><th>Last bought</th><th class="n">Owes</th><th>Status</th></tr></thead><tbody>`+
-  list.map(c=>`<tr><td><strong>${esc(c.name)}</strong>${c.phone?'<br><span class="note">'+esc(c.phone)+'</span>':''}</td><td>${esc(c.type||'')}</td><td class="n">${fN(c.crates)}</td><td class="n">${(c.share*100).toFixed(0)}%<div class="bar"><i style="width:${(c.share/list[0].share*100).toFixed(0)}%"></i></div></td><td class="n">${c.n}</td><td class="n">${fN(c.crates/c.n,1)}</td><td>${esc(dLabel(c.last))}</td><td class="n">${c.value-c.paid>0?esc(fNaira(c.value-c.paid)):''}</td><td><span class="tag ${c.slip?'s':c.tier==='Key buyer'?'k':''}">${c.slip?'Not bought in '+Math.round(c.since)+' days':esc(c.tier)}</span></td></tr>`).join('')+'</tbody></table></div>';
+  list.map(c=>`<tr><td><strong>${esc(c.name)}</strong>${c.phone?'<br><span class="note">'+esc(c.phone)+'</span>':''}</td><td>${esc(c.type||'')}</td><td class="n">${fN(c.crates)}</td><td class="n">${(c.share*100).toFixed(0)}%<div class="bar"><i style="width:${(c.share/list[0].share*100).toFixed(0)}%"></i></div></td><td class="n">${c.n}</td><td class="n">${fN(c.crates/c.n,1)}</td><td>${esc(dLabel(c.last))}</td><td class="n">${c.bal>0.5?esc(fNaira(c.bal)):''}</td><td><span class="tag ${c.slip?'s':c.tier==='Key buyer'?'k':''}">${c.slip?'Not bought in '+Math.round(c.since)+' days':esc(c.tier)}</span></td></tr>`).join('')+'</tbody></table></div>';
 }
 
 /* ---------- money ---------- */
@@ -691,7 +699,7 @@ function renderMoney(rows){
 /* ---------- forms (shared by Record and Edit) ---------- */
 const fe=(f,n)=>f.querySelector('[name="'+n+'"]');
 const OPT=(a,v)=>a.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
-const L={action:['Bought feed','Counted stock'],feedType:['Layer mash','Grower mash','Chick mash','Concentrate','Other'],type:['Retailer / market seller','Wholesaler','Hotel / restaurant','Bakery / food vendor','Household','Institution','Other'],grade:['Good','Cracked','Small / pullet','Other'],method:['Cash','Bank transfer','POS','Credit (owes)','Other'],
+const L={action:['Bought feed','Counted stock'],feedType:['Layer mash','Grower mash','Chick mash','Concentrate','Other'],type:['Retailer / market seller','Wholesaler','Hotel / restaurant','Bakery / food vendor','Household','Institution','Other'],grade:['Good','Cracked','Small / pullet','Other'],method:['Cash','Bank transfer','POS','Credit (owes)','Other'],payMethod:['Cash','Bank transfer','POS','Other'],
   category:['Feed','Drugs & vaccines','Labour','Fuel & power','Water','Transport','Crates & packaging','Repairs & equipment','Birds','Other'],stream:['Manure','Spent layers (old birds)','Feed bags','Empty crates','Other'],
   drugKind:['Vaccine','Drug or antibiotic','Vitamins','Disinfectant','Other'],role:['Farm hand','Supervisor','Security','Casual worker','Other'],period:['Daily','Weekly','Monthly','One-off'],
   fuelType:['Diesel','Petrol','Electricity bill','Cooking gas','Other'],waterSrc:['Water vendor','Water bill','Borehole','Other'],trip:['Delivering eggs','Buying feed','Buying drugs','Other'],
@@ -718,6 +726,7 @@ const F={
    ['birdType','Type of birds','sel',0,'Birds'],['birdTypeOther','What type?','other',0,'Birds'],['birdsN','Number of birds','int',0,'Birds','birds'],['birdPrice','Price per bird','money',0,'Birds'],['batch','Batch name','text',0,'Birds'],
    ['payee','Paid to','text',0,'Paid to'],
    ['item','Item','text',0,'Details'],['qty','Quantity','text',0,'Details'],['by','Your name','text',1,'Sign off']],
+ payments:[['date','Date','date',1,'Date'],['customer','Customer','text',1,'Payment'],['amount','Amount paid','money',1,'Payment'],['payMethod','Paid by','sel',0,'Payment'],['payMethodOther','How?','other',0,'Payment'],['remarks','Remarks','text',0,'Payment'],['by','Your name','text',1,'Sign off']],
  income:[['date','Date','date',1,'Date'],['stream','Source','sel',0,'Income'],['streamOther','What was sold?','other',0,'Income'],['amount','Amount','money',1,'Income'],
    ['birdsN','Number of birds sold','int',0,'Birds sold','birds'],
    ['qty','Quantity','text',0,'Details'],['buyer','Buyer','text',0,'Details'],['by','Your name','text',1,'Sign off']],
@@ -727,7 +736,7 @@ const F={
  feed:[['date','Date','date',1,'Date'],['bags','Bags counted','dec',1,'Feed count','bags'],['remarks','Remarks','text',0,'Sign off'],['by','Your name','text',1,'Sign off']]};
 const MORE={feed:['More'],days:['Birds','Remarks'],sales:['Details'],expenses:['Details'],income:['Details']};
 const MORENOTE={feed:'supplier, remarks',days:'birds, store count, remarks',sales:'amount paid, egg grade, phone',expenses:'item, quantity, who was paid',income:'quantity, buyer'};
-const TITLE={days:'Daily count',sales:'Sale',expenses:'Expense',income:'Other income',feed:'Feed count'};
+const TITLE={days:'Daily count',sales:'Sale',expenses:'Expense',income:'Other income',feed:'Feed count',payments:'Customer payment'};
 let USER=null;const myName=()=>{try{return localStorage.getItem('bef_by')||USER?.displayName||''}catch(e){return USER?.displayName||''}};const saveName=n=>{try{if(n)localStorage.setItem('bef_by',n)}catch(e){}};
 function formHTML(kind,x,id){
   const groups=[];for(const f of F[kind]){let g=groups.find(g=>g.n===f[4]);if(!g)groups.push(g={n:f[4],f:[]});g.f.push(f)}
@@ -777,6 +786,8 @@ function readForm(f){const kind=f.dataset.kind,o={};
   if(kind==='feed')o.action='Counted stock';
   return o}
 function summary(kind,f){const o=readForm(f);
+  if(kind==='payments'){const c=o.customer&&balOf(o.customer);if(!o.customer)return 'Enter who paid';if(!c||c.bal<=0)return `${esc(o.customer)} doesn't owe anything right now`;
+    const after=c.bal-num(o.amount);return `${esc(c.name)} owes <b>${fNaira(c.bal)}</b>`+(o.amount?` · after this: <b>${after>0?fNaira(after)+' still owed':after<0?fNaira(-after)+' paid in advance':'fully paid'}</b>`:'')}
   if(kind==='days'){const c=saleCrates(o.date),has=o.sold!=null,ok=has&&o.sold===c;
     return `<b>${fN(num(o.collected))}</b> crates${o.pcs?' + '+fN(o.pcs)+' eggs':''} collected`+(has?` · ${ok?'<span class="chg up">✓</span>':'<span class="chg dn">!</span>'} ${ok?'sold matches the sale records':`sale records show <b>${fN(c)}</b>, total says <b>${fN(o.sold)}</b>`}`:c?` · <b>${fN(c)}</b> sold in that day's sale records`:'')}
   if(kind==='sales')return o.crates?`<b>${fN(o.crates)}</b> crates × ${fNaira(num(o.price))} = <b>${fNaira(o.crates*num(o.price))}</b>${o.method==='Credit (owes)'?' on credit':''}`:'Enter the crates sold';
@@ -801,7 +812,7 @@ function expDetail(x){const q=(v,u)=>v!=null&&v!==''?(fN(num(v),num(v)%1?1:0)+' 
     case 'Repairs & equipment':return j([x.workType,x.equip]);
     case 'Birds':return j([q(x.birdsN,''),x.birdType&&named(x.birdType,x.birdTypeOther),x.batch]).replace(/^(\d[\d,]*) · /,'$1 ');
     default:return j([x.item,x.qty])||''}}
-const describe=(kind,o)=>kind==='feed'?o.bags+' bags of feed counted':kind==='expenses'&&o.category==='Feed'&&o.bags?o.bags+' bags of feed, '+fNaira(o.amount):kind==='days'?'daily count for '+dLabel(o.date):kind==='sales'?o.crates+' crates to '+o.customer:kind==='expenses'?fNaira(o.amount)+' for '+named(o.category,o.categoryOther)+(expDetail(o)?' ('+expDetail(o)+')':''):fNaira(o.amount)+' from '+named(o.stream,o.streamOther);
+const describe=(kind,o)=>kind==='payments'?fNaira(o.amount)+' paid by '+o.customer:kind==='feed'?o.bags+' bags of feed counted':kind==='expenses'&&o.category==='Feed'&&o.bags?o.bags+' bags of feed, '+fNaira(o.amount):kind==='days'?'daily count for '+dLabel(o.date):kind==='sales'?o.crates+' crates to '+o.customer:kind==='expenses'?fNaira(o.amount)+' for '+named(o.category,o.categoryOther)+(expDetail(o)?' ('+expDetail(o)+')':''):fNaira(o.amount)+' from '+named(o.stream,o.streamOther);
 
 /* Record page */
 let recKind='days';
@@ -841,6 +852,23 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeEdi
 
 // store counts are made on the Inventory page but live on the day's record, so keep them when the daily count is saved
 const keepStore=(o,old)=>{if(!old)return;for(const f of ['store','storePcs','birds'])if(old[f]!=null&&old[f]!==''&&o[f]==null)o[f]=old[f]};
+
+/* ---------- customer credit: sales not paid at the time, minus payments made later ---------- */
+const ckey=n=>String(n||'').trim().toLowerCase();
+function balances(){const m=new Map(),get=(n)=>{const k=ckey(n);let c=m.get(k);if(!c){c={name:String(n||'').trim()||'Unnamed',owedSales:0,paidLater:0,unpaid:[],pays:[]};m.set(k,c)}return c};
+  for(const x of [...S.sales].sort((a,b)=>a.date<b.date?-1:1)){const due=num(x.crates)*num(x.price)-num(x.paid);if(due>0.5){const c=get(x.customer);c.owedSales+=due;c.unpaid.push({date:x.date,due,id:x.id})}}
+  for(const p of S.payments){const c=get(p.customer);c.paidLater+=num(p.amount);c.pays.push(p)}
+  for(const c of m.values()){c.bal=c.owedSales-c.paidLater;let left=c.paidLater;c.oldest=null;
+    for(const u of c.unpaid){if(left>=u.due-0.5){left-=u.due;continue}c.oldest=u.date;break}
+    c.lastPay=c.pays.map(p=>p.date).sort().at(-1)||null}
+  return m}
+const balOf=n=>balances().get(ckey(n));
+function payPop(name){const c=balOf(name);
+  formPop('payments','Record a payment',c&&c.bal>0?`${c.name} owes ${fNaira(c.bal)}.`:'Money a customer paid towards what they owe.','Save payment',async o=>{
+    stamp(o);await db.collection('payments').add(o);logAct('Recorded '+describe('payments',o),o.by)});
+  const f=$('#fPop');if(name)fe(f,'customer').value=c?c.name:name;if(c&&c.bal>0)fe(f,'amount').value=Math.round(c.bal);
+  if(fe(f,'by')&&!fe(f,'by').value)fe(f,'by').value=myName()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(b)payPop(b.dataset.pay)});
 /* ---------- sales check: daily total vs sale records ---------- */
 const firstSale=()=>S.sales.reduce((m,x)=>!m||x.date<m?x.date:m,null);
 const saleCrates=d=>S.sales.filter(s=>s.date===d).reduce((a,s)=>a+num(s.crates),0);
@@ -978,6 +1006,8 @@ function renderHistory(){
     h=fs.length?`<table class="ledger htab"><thead><tr><th>Date</th><th class="n">Bags</th><th class="hm">Recorded by</th><th></th></tr></thead><tbody>`+fs.map(f=>`<tr><td>${esc(DOW[dow(f.date)]+' '+dLabel(f.date))}<span class=\"hm\"> ${f.date.slice(0,4)}</span>${f.action==='Bought feed'?' <span class="tag">bought</span>':''}</td><td class="n">${fN(num(f.bags),1)}</td><td class="hm">${esc(f.by||'')}</td><td class="n">${acts('feed',f.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No feed counts yet. Count the bags on Inventory → Feed.</p>'}
   if(hView==='income'){const is=F2(S.income);
     h=is.length?`<table class="ledger htab"><thead><tr><th>Date</th><th>Source</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+is.map(e=>`<tr><td>${esc(DOW[dow(e.date)]+' '+dLabel(e.date))}<span class=\"hm\"> ${e.date.slice(0,4)}</span></td><td>${esc(named(e.stream,e.streamOther))}</td><td class="n">${fNaira(num(e.amount))}</td><td class="n">${acts('income',e.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No other income recorded yet.</p>'}
+  if(hView==='payments'){const ps=F2(S.payments);
+    h=ps.length?`<table class="ledger htab"><thead><tr><th>Date</th><th>Customer</th><th class="n">Amount</th><th></th></tr></thead><tbody>`+ps.map(e=>`<tr><td>${esc(DOW[dow(e.date)]+' '+dLabel(e.date))}<span class="hm"> ${e.date.slice(0,4)}</span></td><td>${esc(e.customer||'')}</td><td class="n">${fNaira(num(e.amount))}</td><td class="n">${acts('payments',e.id)}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No payments recorded yet. When a buyer pays what they owe, record it from Customers (tap Paid) or Record → Payment.</p>'}
   $('#histBody').innerHTML=h;
 }
 function openView(kind,id){
@@ -994,7 +1024,7 @@ function openView(kind,id){
       ${ic.length?`<div class="mini"><h4>Other income that day</h4><table>${ic.map(i=>`<tr><td>${esc(named(i.stream,i.streamOther))}</td><td class="n">${fNaira(num(i.amount))}</td></tr>`).join('')}</table></div>`:''}`;
     $('#mTitle').textContent=dd(id);$('#mNote').textContent=iv?.count==null?'Store figures are expected values; no count that day.':''}
   else{const lab=Object.fromEntries(F[kind].map(f=>[f[0],f[1]]));
-    const extra=kind==='sales'?cell('Amount',fNaira(num(x.crates)*num(x.price)))+cell('Still owed',num(x.crates)*num(x.price)-num(x.paid)>0?fNaira(num(x.crates)*num(x.price)-num(x.paid)):'Nothing'):'';
+    const extra=kind==='sales'?cell('Amount',fNaira(num(x.crates)*num(x.price)))+cell('Unpaid on this sale',num(x.crates)*num(x.price)-num(x.paid)>0?fNaira(num(x.crates)*num(x.price)-num(x.paid)):'Nothing')+(()=>{const c=balOf(x.customer);return c&&c.bal>0.5?cell(esc(c.name)+' owes in total',fNaira(c.bal)+' (after payments)'):''})():'';
     h=`<dl class="dl2">${F[kind].filter(f=>f[2]!=='other'&&f[0]!=='date'&&f[0]!=='by'&&f[0]!=='remarks').map(([n,,t])=>cell(lab[n],x[n]==null||x[n]===''?null:t==='money'?fNaira(num(x[n])):t==='sel'?named(x[n],x[n+'Other']):x[n])).join('')}${extra}</dl>`;
     if(x.remarks)h+=`<div class="mini"><h4>Remarks</h4><p style="margin:0">${esc(x.remarks)}</p></div>`;h+=`<div class="mini"><h4>Signature</h4><p style="margin:0">${x.by?'Recorded by <strong>'+esc(x.by)+'</strong>':'No name recorded'}${x.savedAt?' · '+esc(when(x.savedAt)):''}</p></div>`;
     $('#mTitle').textContent=TITLE[kind]+', '+dd(x.date);$('#mNote').textContent=''}
@@ -1068,11 +1098,13 @@ $('#hPdf').onclick=async()=>{const all=histList();if(!all.length)return;
     const A=all.reduce((a,x)=>a+amt(x),0),P=all.reduce((a,x)=>a+paid(x),0);total=['Total','','',fN(sumOf('crates')),'',fNaira(A),fNaira(P),A-P>0?fNaira(A-P):'','','']}
   else if(hView==='expenses'){cols=[{l:'Date'},{l:'Category',max:150},{l:'Details',max:300},{l:'Paid to',max:150},{l:'Amount',n:1},{l:'Recorded by',max:110}];
     rows=all.map(x=>[dt(x.date),named(x.category,x.categoryOther),expDetail(x),x.payee||'',fNaira(num(x.amount)),x.by||'']);total=['Total','','','',fNaira(sumOf('amount')),'']}
+  else if(hView==='payments'){cols=[{l:'Date'},{l:'Customer',max:220},{l:'Paid by',max:140},{l:'Amount',n:1},{l:'Remarks',max:260},{l:'Recorded by',max:120}];
+    rows=all.map(x=>[dt(x.date),x.customer||'',named(x.payMethod,x.payMethodOther),fNaira(num(x.amount)),x.remarks||'',x.by||'']);total=['Total','','',fNaira(sumOf('amount')),'','']}
   else if(hView==='income'){cols=[{l:'Date'},{l:'Source',max:180},{l:'Quantity',max:120},{l:'Buyer',max:180},{l:'Amount',n:1},{l:'Recorded by',max:120}];
     rows=all.map(x=>[dt(x.date),named(x.stream,x.streamOther),x.qty||'',x.buyer||'',fNaira(num(x.amount)),x.by||'']);total=['Total','','','',fNaira(sumOf('amount')),'']}
   else{cols=[{l:'Date'},{l:'What',max:140},{l:'Bags',n:1},{l:'Remarks',max:320},{l:'Recorded by',max:140}];
     rows=all.map(x=>[dt(x.date),x.action||'Counted stock',nf1(x.bags),x.remarks||'',x.by||'']);total=null}
-  const names={days:'Daily counts',sales:'Sales',feed:'Feed counts',expenses:'Expenses',income:'Other income'};
+  const names={days:'Daily counts',sales:'Sales',feed:'Feed counts',expenses:'Expenses',income:'Other income',payments:'Payments'};
   const lines=[(r?rangeTxt(r):'All records')+(q?' · search: "'+q+'"':''),$('#hSum').textContent.split(' · ').filter(t=>t!==rangeTxt(r)&&!t.startsWith('showing')).join(' · ')];
   pdfTable({title:'History: '+names[hView],lines,cols,rows,total,logo:await logoJpeg(),fname:`blue-ember-${hView}${r?'-'+r[0]+'_to_'+r[1]:''}.pdf`})};
 
@@ -1317,6 +1349,7 @@ async function importNotebook(btn){btn.disabled=true;
   sub('income',s=>{S.income=s.docs.map(d=>({...d.data(),id:d.id}))});
   sub('feed',s=>{S.feed=s.docs.map(d=>({...d.data(),id:d.id}))});
   sub('birds',s=>{S.birds=s.docs.map(d=>({...d.data(),id:d.id}))});
+  sub('payments',s=>{S.payments=s.docs.map(d=>({...d.data(),id:d.id}))});
   db.collection('log').orderBy('at','desc').limit(30).onSnapshot(s=>{S.log=s.docs.map(d=>d.data());if(view==='overview')renderActivity()},()=>{});
   db.doc('settings/feed').onSnapshot(d=>{if(d.exists){const v=d.data();S.fset={reorderDays:num(v.reorderDays)||7,bagKg:num(v.bagKg)||25}}soon()},()=>{});
 })();
